@@ -5,14 +5,18 @@ import type { Exame } from "./types"
 /** One atomic preparation item from data/orientacoes-preparo.json (see docs/padrao-dados.md). */
 export type StandardItem = {
   id: string
-  aplicaA: { exames?: string[]; grupo?: string }
+  aplicaA: { exames?: string[]; grupo?: string; regra?: { modalidade: string; nomeTodos: string[]; nomeNenhum?: string[] } }
   tipo: string
   texto: string
+  /** Wording for the professional profile when the patient text speaks to "you". */
+  textoProfissional?: string
+  /** Items this one replaces for the exams it applies to (e.g. a notice that two fasting rules disagree). */
+  substitui?: string[]
   momento?: { inicio?: string; fim?: string; duracao?: string; duracaoMin?: string; duracaoMax?: string }
   condicao?: string
   publico: string[]
   indispensavel: boolean
-  medicamento?: { principioAtivo: string; nomeComercial?: string; posologiaNaFonte: string; classe: "A" | "B" | "C" | "D"; exigeReceita: boolean }
+  medicamento?: { principioAtivo: string; nomeComercial?: string; posologiaNaFonte: string; classe: "A" | "B" | "C" | "D"; exigeReceita: boolean; quemOrienta?: "medico" | "setor" }
   fonte: { id: string; local: string; trecho: string }
   fontesAdicionais?: { id: string; local: string }[]
   estado: "documental-pendente-udi" | "conflito-pendente" | "sem-fonte-documental" | "validado-udi"
@@ -31,10 +35,15 @@ const STATE: Record<StandardItem["estado"], string> = {
   "validado-udi": "validado pela UDI",
 }
 
-/** Items that apply to an exam, by its AGHU code or by its preparation group. */
+/** Items that apply to an exam, by its AGHU code or by its preparation group, without the items another applicable item replaces. */
 export function standardItemsFor(exam: Exame): StandardItem[] {
-  return items.filter(i => i.aplicaA.exames?.includes(exam.sigla) || i.aplicaA.grupo === exam.preparo_id)
+  const applicable = items.filter(i => i.aplicaA.exames?.includes(exam.sigla) || i.aplicaA.grupo === exam.preparo_id)
+  const replaced = new Set(applicable.flatMap(i => i.substitui ?? []))
+  return applicable.filter(i => !replaced.has(i.id))
 }
+
+/** One item by its id, whatever exam it applies to. */
+export const standardItem = (id: string): StandardItem | undefined => items.find(i => i.id === id)
 
 export function standardSource(item: StandardItem): string {
   const refs = [item.fonte, ...(item.fontesAdicionais ?? [])].map(f => `${sources[f.id]?.title ?? f.id} — ${f.local}`)

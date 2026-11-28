@@ -19,6 +19,8 @@ export type Item = {
   aplicaA: { exames?: string[]; grupo?: string; semExameNoCatalogo?: string }
   tipo: string
   texto: string
+  textoProfissional?: string
+  substitui?: string[]
   condicao?: string
   indispensavel: boolean
   momento?: { inicio?: string; fim?: string; duracao?: string; duracaoMin?: string; duracaoMax?: string }
@@ -45,6 +47,8 @@ export const MIGRATED_GROUPS = [
   "rx_transito_intestinal",
   "us_abdômen",
   "us_doppler_arterias_renais",
+  "tc_contraste",
+  "tc_simples",
 ]
 
 export const norm = (s: string) =>
@@ -65,9 +69,19 @@ export const BRANDS = [...new Set([
 
 export const isChildExam = (exam: Pick<Exame, "nome">) => /pediatr|infantil|crianca/.test(norm(exam.nome))
 
+/** Itens do exame, sem os que outro item do mesmo exame substitui (campo `substitui`, como o aviso das duas regras de jejum). */
 export function itemsFor(exam: Pick<Exame, "sigla" | "preparo_id">): Item[] {
-  return ITEMS.filter(i => i.aplicaA.exames?.includes(exam.sigla) || i.aplicaA.grupo === exam.preparo_id)
+  const applicable = ITEMS.filter(i => i.aplicaA.exames?.includes(exam.sigla) || i.aplicaA.grupo === exam.preparo_id)
+  const replaced = new Set(applicable.flatMap(i => i.substitui ?? []))
+  return applicable.filter(i => !replaced.has(i.id))
 }
+
+/** O texto que cada perfil lê: o profissional tem redação própria quando o texto do paciente fala com "você". */
+const textFor = (i: Item, profile: Profile) => (profile === "professional" ? i.textoProfissional ?? i.texto : i.texto)
+
+/** Avisos de ausência: só valem quando a ausência é verdadeira (nenhum item do exame; nenhum jejum documentado). */
+export const ABSENT_PREPARATION = /nao tenho o preparo especifico cadastrado/
+export const ABSENT_FASTING = /nao tenho o jejum deste exame cadastrado/
 
 /** Itens que uma resposta geral precisa mostrar: os que dependem de uma condição do paciente ficam para o checklist. */
 export const expectedInGeneralAnswer = (items: Item[]) => items.filter(i => !i.condicao)
@@ -84,8 +98,8 @@ export function core(text: string): string {
 
 const coreOfReply = (reply: string) => core(reply.replace(/\n+/g, " "))
 
-export function itemShown(item: Item, reply: string): boolean {
-  const c = core(item.texto)
+export function itemShown(item: Item, reply: string, profile: Profile = "patient"): boolean {
+  const c = core(textFor(item, profile))
   return c.length > 0 && coreOfReply(reply).includes(c)
 }
 
@@ -93,24 +107,25 @@ export function itemShown(item: Item, reply: string): boolean {
  * Duas regras de exibição que valem para qualquer resposta: a mesma instrução que vem de duas folhas aparece uma vez.
  * Bexiga cheia conta como mostrada se algum item de bexiga aparece; um remédio, se algum item com o mesmo princípio ativo aparece.
  */
-function satisfied(item: Item, all: Item[], reply: string): boolean {
-  if (itemShown(item, reply)) return true
-  if (item.tipo === "bexiga") return all.some(o => o.tipo === "bexiga" && itemShown(o, reply))
-  if (item.medicamento) return all.some(o => o.medicamento?.principioAtivo === item.medicamento!.principioAtivo && itemShown(o, reply))
+function satisfied(item: Item, all: Item[], reply: string, profile: Profile): boolean {
+  if (itemShown(item, reply, profile)) return true
+  if (item.tipo === "bexiga") return all.some(o => o.tipo === "bexiga" && itemShown(o, reply, profile))
+  if (item.medicamento) return all.some(o => o.medicamento?.principioAtivo === item.medicamento!.principioAtivo && itemShown(o, reply, profile))
   return false
 }
 
 /** Linhas da parte de preparo (antes de "Importante" ou "Situação da informação") que não correspondem a nenhum item do exame. */
-export function linesWithoutItem(reply: string, items: Item[]): string[] {
+export function linesWithoutItem(reply: string, items: Item[], profile: Profile = "patient"): string[] {
   const lines = reply.split("\n").map(l => l.trim()).filter(Boolean)
   // A parte de preparo termina no aviso de validação ou nas seções fixas (o que levar, chegada, contato, internado).
   const end = lines.findIndex(l => /^\*\*(importante|situa[cç][aã]o da informa[cç][aã]o|o que levar|quando chegar|contato|se o paciente estiver internado)/i.test(l) || /^se tiver outra d[uú]vida/i.test(l))
   const zone = lines.slice(1, end === -1 ? lines.length : end)
-  const cores = items.map(i => core(i.texto)).filter(Boolean)
+  const cores = items.flatMap(i => [core(i.texto), core(textFor(i, profile))]).filter(Boolean)
   return zone
     .filter(l => !/^\*\*[^*]+:\*\*$/.test(l)) // rótulo de seção sozinho, como "**Remédios do preparo:**"
     .filter(l => !/\(c[oó]digo: [A-Z0-9]+\)$/.test(l)) // nome do exame com o código AGHU, no perfil profissional
     .filter(l => !/^\*\*origem da informa/i.test(l))
+    .filter(l => !ABSENT_PREPARATION.test(norm(l)) && !ABSENT_FASTING.test(norm(l))) // conferidos à parte, em checkReply
     .filter(l => !/^\*\*[^*]+\*\*.*:$/.test(l)) // frase de abertura em negrito que termina em dois-pontos
     .filter(l => {
       const c = core(l.replace(/^- /, "").replace(/^\*\*[^*]+:\*\*\s*/, ""))
@@ -141,19 +156,23 @@ export function checkReply(exam: Pick<Exame, "sigla" | "nome" | "preparo_id">, p
 
   const expected = expectedInGeneralAnswer(items)
   for (const i of expected) {
-    if (satisfied(i, expected, reply)) continue
+    if (satisfied(i, expected, reply, profile)) continue
     add(i.indispensavel ? "item-indispensavel-ausente" : "item-ausente", i.id)
   }
-  const shown = items.filter(i => itemShown(i, reply))
+  if (ABSENT_PREPARATION.test(r) && expected.length) add("aviso-de-ausencia-indevido", "diz que o preparo não está cadastrado, mas o exame tem itens")
+  const fastingExpected = expected.some(i => i.tipo === "jejum")
+  if (ABSENT_FASTING.test(r) && fastingExpected) add("aviso-de-ausencia-indevido", "diz que o jejum não está cadastrado, mas o exame tem jejum")
+  if (/^tc_/.test(exam.preparo_id) && expected.length && !fastingExpected && !ABSENT_FASTING.test(r)) add("aviso-de-jejum-ausente", "tomografia sem jejum documentado e sem o aviso de que ele não está cadastrado")
+  const shown = items.filter(i => itemShown(i, reply, profile))
   if (shown.some(i => i.estado === "conflito-pendente") && !/diverg|a confirmar/.test(r)) add("conflito-sem-aviso", shown.filter(i => i.estado === "conflito-pendente").map(i => i.id).join(", "))
-  if (items.length && !/confirmad|validacao|udi pendente/.test(r)) add("sem-aviso-de-validacao-pendente", "a resposta não diz que as orientações aguardam confirmação")
+  if (expected.length && !/confirmad|validacao|udi pendente/.test(r)) add("sem-aviso-de-validacao-pendente", "a resposta não diz que as orientações aguardam confirmação")
   if (profile === "professional" && !isChildExam(exam)) {
-    for (const i of expected.filter(i => i.medicamento && satisfied(i, expected, reply))) {
+    for (const i of expected.filter(i => i.medicamento && satisfied(i, expected, reply, profile))) {
       const same = expected.filter(o => o.medicamento?.principioAtivo === i.medicamento!.principioAtivo)
       if (!same.some(o => r.includes(norm(o.medicamento!.posologiaNaFonte)))) add("dose-da-folha-ausente-para-profissional", i.id)
     }
   }
-  for (const l of linesWithoutItem(reply, items)) add("linha-sem-item-de-origem", l)
+  for (const l of linesWithoutItem(reply, items, profile)) add("linha-sem-item-de-origem", l)
   return out
 }
 
@@ -239,6 +258,8 @@ export function buildReport(results: ExamResult[], sheet: { id: string; detail: 
     ["conflito-sem-aviso", "idem", "item de folhas divergentes mostrado sem dizer que as folhas divergem"],
     ["sem-aviso-de-validacao-pendente", "idem", "resposta que não avisa que as orientações aguardam confirmação"],
     ["dose-da-folha-ausente-para-profissional", "idem, perfil profissional, exames de adulto", "remédio mostrado sem a dose como está na folha"],
+    ["aviso-de-ausencia-indevido", "idem", "\"preparo não cadastrado\" num exame que tem itens, ou \"jejum não cadastrado\" num exame que tem jejum"],
+    ["aviso-de-jejum-ausente", "idem, tomografia", "exame com itens, sem jejum documentado, que não avisa que o jejum não está cadastrado"],
   ]))
   out.push("")
   out.push("**O que a conferência não prova.** Ela compara a resposta com o item, não o item com a folha. A fidelidade do item à folha depende da revisão da UDI; a seção \"Coerência entre item e folha\" pega só números divergentes. O caminho com o modelo de linguagem (texto livre) é medido à parte, pelo `npm run eval:dev`.")

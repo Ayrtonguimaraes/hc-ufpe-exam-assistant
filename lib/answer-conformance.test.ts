@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest"
 import { POST } from "@/app/api/chat/route"
 import examesData from "@/data/exames.json"
 import knownData from "@/evaluation/conferencia-excecoes.json"
+import evidence from "@/data/documentary-evidence.json"
 import { buildReport, checkReply, findingKey, ITEMS, itemSheetFindings, itemsFor, MIGRATED_GROUPS, type ExamResult, type Item } from "./answer-conformance"
 import type { Exame, Profile } from "./types"
 
@@ -57,6 +58,31 @@ describe("a conferência pega erro (respostas sabotadas)", () => {
       const found = checkReply(child, p, "Tomar norfloxacino 400 mg de 12 em 12 horas.", { coverage: false, level: "falha" })
       expect(found.map(f => f.check)).toContain("dose-de-adulto-em-exame-pediatrico")
     }
+  })
+  it("tomografia de abdome com sedação mostrando só o jejum de 4 horas reprova", async () => {
+    const abdSed = exames.find(e => e.sigla === "TCABS")!
+    const real = await ask({ message: "qual o preparo?", profile: "patient", examSigla: "TCABS" })
+    expect(checkReply(abdSed, "patient", real, { coverage: true, level: "falha" }).filter(f => f.level === "falha")).toEqual([])
+    const broken = real.replace(/\*\*Jejum:\*\* O documento traz.*\n/, "**Jejum:** Jejum de 4 horas.\n")
+    const checks = checkReply(abdSed, "patient", broken, { coverage: true, level: "falha" }).map(f => f.check)
+    expect(checks).toContain("item-indispensavel-ausente")
+    expect(checks).toContain("linha-sem-item-de-origem")
+  })
+  it("aviso de jejum não cadastrado num exame que tem jejum reprova; faltar o aviso também", async () => {
+    const abd = exames.find(e => e.sigla === "TCABC")!
+    const real = await ask({ message: "qual o preparo?", profile: "patient", examSigla: "TCABC" })
+    const invented = real.replace("**Jejum:** Jejum de 4 horas.", "**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor.")
+    expect(checkReply(abd, "patient", invented, { coverage: true, level: "falha" }).map(f => f.check)).toContain("aviso-de-ausencia-indevido")
+    const noFasting = exames.find(e => e.sigla === "TCL1C")!
+    const realNoFasting = await ask({ message: "qual o preparo?", profile: "patient", examSigla: "TCL1C" })
+    expect(checkReply(noFasting, "patient", realNoFasting, { coverage: true, level: "falha" }).filter(f => f.level === "falha")).toEqual([])
+    const silent = realNoFasting.replace(/\*\*Jejum:\*\* Não tenho o jejum.*\n/, "")
+    expect(checkReply(noFasting, "patient", silent, { coverage: true, level: "falha" }).map(f => f.check)).toContain("aviso-de-jejum-ausente")
+  })
+  it("o texto de alergia do item e o do aviso disparado pela pergunta são iguais", () => {
+    const item = ITEMS.find(i => i.id === "tc-contraste-reacao-previa")!
+    const fact = (evidence as { facts: { id: string; text: string; textProfessional?: string }[] }).facts.find(f => f.id === "tc-contrast-allergy")!
+    expect([item.texto, item.textoProfissional]).toEqual([fact.text, fact.textProfessional])
   })
   it("um prazo que não bate com o texto aparece na coerência", () => {
     const item = ITEMS.find(i => i.id === "rx-urografia-bisacodil")!

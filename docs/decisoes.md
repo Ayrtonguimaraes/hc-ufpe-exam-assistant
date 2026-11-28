@@ -26,7 +26,7 @@ Decisões sobre conteúdo e comportamento que não estão escritas nas folhas do
 **Mudanças:**
 - **Texto ao paciente:** "O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar."
 - **Rótulo:** o texto deixa de citar "jejum", então a linha não sai mais sob "Jejum".
-- **Item `tc-entero-macrogol`:** a marca sai do `texto` e fica no `nomeComercial`.
+- **Item `tc-entero-macrogol`:** a marca sai do `texto` e fica no `nomeComercial`. Desde a D-004, o `texto` do item é o mesmo que o paciente lê, com `quemOrienta: "setor"`.
 - **Conferência:** "trazer N caixa(s)" passa a ser aceito como quantidade para levar; qualquer outra quantidade continua reprovando.
 
 ## D-003 · Enema opaco: horário do cronograma da véspera (28/11/2026)
@@ -40,3 +40,21 @@ Decisões sobre conteúdo e comportamento que não estão escritas nas folhas do
 | C. Tirar os horários | Nenhum número a conferir | Perde informação que está na folha |
 
 **Escolha: B.** É uma correção de transcrição, não uma decisão clínica. O item continua marcado como conflito entre versões da folha de enema, à espera da UDI.
+
+## D-004 · Tomografia passa a responder pelo formato único (28/11/2026)
+
+**Contexto:** a tomografia respondia por fatos documentais com regras por nome (`documentary-evidence.json`). Seis fatos viraram itens de `orientacoes-preparo.json`: jejum de abdome (4h), jejum com sedação (8h), aviso de abdome com sedação, jejum e macrogol da enterotomografia, contraindicação por reação prévia a contraste e hidratação depois do contraste. As listas de exames saíram das mesmas regras, por script, e o verificador confere regra e lista.
+
+Antes de mudar, gravamos as respostas e os checklists dos 259 exames de TC: 2 perguntas, 2 perfis e 4 combinações de condições. Depois, comparamos o conteúdo (jejum, alergia, hidratação, macrogol e avisos de ausência). As escolhas abaixo saíram dessa comparação.
+
+| Ponto | Escolha | Motivo |
+|---|---|---|
+| Abdome com sedação (4h × 8h no mesmo documento) | Item de aviso com `substitui`, estado documental; a dúvida vai para a UDI | Não é conflito entre folhas: marcar como `conflito-pendente` faria o paciente ler "folhas diferentes", o que é falso |
+| Alergia a contraste | O fato continua em `documentary-evidence.json` para disparar o aviso pela pergunta; o item tem o mesmo texto, e um teste exige a igualdade | O mecanismo de aviso disparado também serve à ressonância, que ainda não migrou; dois textos sem teste de igualdade foram a causa do erro da urografia em 16/11 |
+| Pergunta só sobre jejum, em exame sem jejum documentado | "Não tenho o jejum deste exame cadastrado. Confirme com o setor." no lugar de "Não tenho essa informação específica registrada" | Diz qual informação falta; a conferência reprova o aviso num exame que tem jejum e reprova a falta dele numa tomografia sem jejum |
+| Aviso "inclusive sobre medicamentos" | Mantido quando o exame tem remédio que depende de condição (metformina, antialérgico); o profissional é apontado para o checklist | Esses remédios não entram na resposta geral; sem o aviso, o paciente poderia achar que não há nada sobre remédio |
+| Item de alergia a frutos do mar no checklist | Não aparece no checklist do internado | Responde a uma pergunta do paciente; o checklist tratava a condição desconhecida como "sempre", o que fazia exames sem preparo parecerem "documentados em parte" |
+
+**Resultado medido:**
+- **Conferência automática:** 277 exames respondem pelo formato único, sem falhas.
+- **Retrato antes e depois:** nenhuma mudança de jejum, alergia, hidratação, macrogol ou "preparo não cadastrado". Mudaram a redação do cabeçalho e da situação da informação, a fonte com página para o profissional e o aviso de jejum acima.

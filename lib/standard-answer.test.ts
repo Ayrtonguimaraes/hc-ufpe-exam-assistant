@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import examesData from "@/data/exames.json"
 import preparosData from "@/data/preparos.json"
 import { composeAnswer } from "./answer-composer"
-import { STANDARD_GROUPS } from "./standard-answer"
+import { answerItems, STANDARD_GROUPS } from "./standard-answer"
 import type { Exame, PreparosFile } from "./types"
 
 const exams = examesData as Exame[]
@@ -13,10 +13,12 @@ const DOSE = /\b\d+\s*mg\b|\b\d+\s*gotas\b|\b\d+\s*comprimidos?\b|de \d+ em \d+ 
 
 describe("chat respondendo pelo formato padronizado (folhas escaneadas e preparos com remédio)", () => {
   it("todos os exames dos grupos migrados respondem ao paciente sem dose, esquema ou nome comercial", () => {
-    const migrated = exams.filter(e => STANDARD_GROUPS.has(e.preparo_id))
+    // Tomography has exams with no documented guidance at all: those keep the "not registered" answer.
+    const migrated = exams.filter(e => STANDARD_GROUPS.has(e.preparo_id) && answerItems(e).length > 0)
     expect(migrated.length).toBeGreaterThan(10)
     for (const e of migrated) {
-      const r = ask(e.sigla)
+      // As the picker does, the question carries the exam name (otherwise "com ou sem sedação?" is asked first).
+      const r = ask(e.sigla, `Qual o preparo? ${e.nome}`)
       expect(r.reply, e.sigla).not.toMatch(DOSE)
       expect(r.sources[0].evidenceStatus, e.sigla).toBe("documentary-only")
       expect(r.sources[0].evidence!.every(f => f.validation === "pending-udi" && f.quote.length > 0), e.sigla).toBe(true)
