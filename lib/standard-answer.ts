@@ -6,8 +6,8 @@ import type { EvidenceReference, Exame, Profile } from "./types"
 
 /**
  * Preparation groups whose chat answer comes from data/orientacoes-preparo.json (the single standardized source):
- * the contrast X-ray sheets, the ultrasound exams with medication or scanned sheets, and tomography. MRI still uses
- * the documentary facts.
+ * the contrast X-ray sheets, ultrasound (abdomen, renal Doppler, pelvis), tomography, mammography and bone
+ * densitometry. MRI still uses the documentary facts.
  */
 export const STANDARD_GROUPS = new Set([
   "rx_urografia_excretora",
@@ -20,6 +20,9 @@ export const STANDARD_GROUPS = new Set([
   "us_doppler_arterias_renais",
   "tc_contraste",
   "tc_simples",
+  "mamografia",
+  "densitometria_ossea",
+  "us_pelvica_vias_urinarias",
 ])
 
 const sources = (sourcesData as { sources: Record<string, { title: string; sha256: string | null }> }).sources
@@ -49,6 +52,8 @@ function drugLine(i: StandardItem, profile: Profile, child: boolean): string {
   const kid = child ? " A dose para criança é definida pelo médico." : ""
   // The patient sees what the medicine is and when it starts, never the dose or the schedule.
   const text = i.texto.replace(/\s*de \d+ em \d+ ?h(oras)?/gi, "").replace(/\s*\d+\s*(mg|gotas|comprimidos?)\b/gi, "").replace(/\s+([,.;])/g, "$1")
+  // Stopping a medicine the patient already takes is the physician's decision (docs/decisoes.md, D-005).
+  if (i.tipo === "suspensao_medicamento") return `${text} Confirme com o médico antes de suspender qualquer remédio.${kid}`
   return m.classe === "A" ? `${text} ${who}${kid}` : `Se o médico indicar: ${text}${kid}`
 }
 
@@ -77,6 +82,7 @@ const line = (i: StandardItem, profile: Profile) => {
 /** The preparation part of the answer, built from the standardized items. Returns null when the exam is not in a migrated group. */
 /** Tomography sheets give fasting only for some exams: say when it is not registered instead of staying silent. */
 export const FASTING_NOT_REGISTERED = "**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor."
+export const BLADDER_NOT_REGISTERED = "Não tenho uma orientação específica sobre bexiga cadastrada para este exame. Isso não permite concluir que esse cuidado seja dispensado. Confirme com o setor."
 
 export function standardPreparation(exam: Exame, profile: Profile, asked: string): { lines: string[]; evidence: EvidenceReference[]; conflict: boolean } | null {
   let items = answerItems(exam)
@@ -126,6 +132,9 @@ export function standardPreparation(exam: Exame, profile: Profile, asked: string
     quote: i.fonte.trecho,
     validation: "pending-udi",
   }))
+  // A question only about fasting or bladder, for an exam whose sheets say nothing about it: say so instead of an empty answer.
+  if (!lines.length && /jeju/.test(asked)) lines.push(FASTING_NOT_REGISTERED)
+  if (!lines.length && /bexiga/.test(asked)) lines.push(BLADDER_NOT_REGISTERED)
   return { lines, evidence, conflict: items.some(i => i.estado === "conflito-pendente") }
 }
 

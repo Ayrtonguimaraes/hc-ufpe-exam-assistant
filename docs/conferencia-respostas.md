@@ -14,7 +14,7 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | item-indispensavel-ausente / item-ausente | exames que respondem pelo formato único | item do exame (sem condição do paciente) que não aparece na resposta |
 | conflito-sem-aviso | idem | item de folhas divergentes mostrado sem dizer que as folhas divergem |
 | sem-aviso-de-validacao-pendente | idem | resposta que não avisa que as orientações aguardam confirmação |
-| dose-da-folha-ausente-para-profissional | idem, perfil profissional, exames de adulto | remédio mostrado sem a dose como está na folha |
+| dose-da-folha-ausente-para-profissional | idem, perfil profissional, exames de adulto | remédio mostrado sem a dose como está na folha (proibições, classe D, não têm dose) |
 | aviso-de-ausencia-indevido | idem | "preparo não cadastrado" num exame que tem itens, ou "jejum não cadastrado" num exame que tem jejum |
 | aviso-de-jejum-ausente | idem, tomografia | exame com itens, sem jejum documentado, que não avisa que o jejum não está cadastrado |
 
@@ -27,7 +27,7 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | Exames do catálogo conferidos | 814 |
 | Exames sem código no catálogo conferidos pela mensagem (enema opaco, biópsia pulmonar) | 2 |
 | Respostas conferidas (cada exame nos 2 perfis) | 1632 |
-| Exames que já respondem pelo formato único | 277 |
+| Exames que já respondem pelo formato único | 289 |
 | Falhas encontradas | 0 |
 | Falhas sem exceção registrada | 0 |
 
@@ -41,6 +41,8 @@ As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o mo
 
 | Grupo | Exames | Falhas |
 |---|---|---|
+| densitometria_ossea | 4 | 0 |
+| mamografia | 5 | 0 |
 | rx_enema_opaco | 1 | 0 |
 | rx_esofago | 6 | 0 |
 | rx_histerossalpingografia | 1 | 0 |
@@ -53,6 +55,7 @@ As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o mo
 | tc_simples | 111 | 0 |
 | us_abdômen | 2 | 0 |
 | us_doppler_arterias_renais | 1 | 0 |
+| us_pelvica_vias_urinarias | 3 | 0 |
 
 **Frases da parte de preparo sem item de origem.** Nenhuma: toda frase da parte de preparo corresponde a um item com fonte.
 
@@ -64,10 +67,7 @@ Estes exames têm itens no formato único, mas o chat ainda responde pelo caminh
 
 | Grupo | Exames | Itens do formato único ausentes na resposta (por perfil) | Frases sem item |
 |---|---|---|---|
-| densitometria_ossea | 4 | densitometria-calcio (paciente, profissional) | 0 |
-| mamografia | 5 | mamo-sem-medicacao-topica (paciente, profissional) | 4 |
 | rm_contraste | 93 | rm-contraste-dexclorfeniramina (paciente, profissional) | 2 |
-| us_pelvica_vias_urinarias | 3 | us-bexiga-cheia-doc (paciente, profissional) | 2 |
 
 ## Coerência entre item e folha
 

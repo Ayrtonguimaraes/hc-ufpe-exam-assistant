@@ -69,3 +69,19 @@ Antes de mudar, gravamos as respostas e os checklists dos 259 exames de TC: 2 pe
     - a TC de sacroilíaca com contraste passa a "documentado em parte", porque a alergia e a hidratação estão documentadas;
     - o aviso de abdome com sedação ganha a ressalva;
     - nos demais casos, muda só a citação da fonte.
+
+## D-005 · Mamografia, densitometria e ultrassom pélvico no formato único (28/11/2026)
+
+**Contexto:** os três grupos respondiam pelo cadastro herdado. A mamografia tem fonte (documento geral, P42 a P45). Na densitometria, o documento diz "Informações no papel" (P51) e só o questionário tem trecho (P52). O ultrassom pélvico já tinha o item da bexiga cheia.
+
+| Ponto | Escolha | Motivo |
+|---|---|---|
+| Densitometria sem folha localizada | Os itens do cadastro herdado entram com estado `sem-fonte-documental` e fonte "cadastro herdado"; a resposta ao paciente avisa que parte vem do cadastro herdado, e a do profissional também | Manter a informação que a UDI já usava sem apresentá-la como documento do hospital; a resposta antiga avisava "fonte não reconciliada" |
+| Suspensão de remédio de uso contínuo (cálcio) | "Suspender medicações com cálcio 24 horas antes do exame. Confirme com o médico antes de suspender qualquer remédio." | A D-001 permite dizer qual remédio faz parte do preparo; suspender um remédio contínuo é decisão do médico. A redação genérica "Se o médico indicar: suspender…" lia mal |
+| Pergunta só de jejum ou de bexiga, em exame sem essa orientação | "Não tenho o jejum deste exame cadastrado" (ou o equivalente para bexiga) em todos os grupos migrados | Desde o PR #24, a uretrocistografia respondia só com o cabeçalho; a resposta antiga dizia "Não tenho essa informação específica" |
+| Pergunta sobre horário de chegada | "Quando chegar" aparece também quando a pergunta é específica | A resposta antiga fazia isso; a nova tinha perdido a "uma hora de antecedência" da densitometria |
+| "Quando chegar" e "O que levar" | Continuam no cadastro herdado (orientações gerais) | São orientações gerais, não de um exame; a migração delas fica para depois, como diz o relatório da conferência |
+| Proibição de remédio (classe D) | A conferência não exige "dose da folha" para ela | Proibição não tem dose |
+| Fato `us-full-abdomen-bladder` | Removido de `documentary-evidence.json` | Os dois grupos que o usavam (US de abdome e pélvico) já respondem pelo item `us-bexiga-cheia-doc` |
+
+**Resultado medido:** no retrato dos 814 exames (`main` × branch), só mudaram os três grupos e, na uretrocistografia, a resposta à pergunta só de jejum, que antes saía vazia. No checklist da densitometria entraram as restrições de 48h (contraste) e 24h (medicina nuclear), com as datas.

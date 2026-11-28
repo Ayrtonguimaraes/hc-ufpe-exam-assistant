@@ -46,7 +46,7 @@ it('vias urinárias recupera o exame geral correto mesmo após retirar a associa
  const r=generateMockResponse('Meu ultrassom é de vias urinárias. Preciso chegar de bexiga cheia?', 'patient')
  expect(r.reply).toContain('bexiga cheia')
  expect(r.sources.every(s=>s.nome==='APARELHO URINÁRIO')).toBe(true)
- expect(r.sources.flatMap(s=>s.evidence??[]).some(f=>f.factId==='us-full-abdomen-bladder')).toBe(true)
+ expect(r.sources.flatMap(s=>s.evidence??[]).some(f=>f.factId==='us-bexiga-cheia-doc')).toBe(true)
 })
 
 

@@ -3,7 +3,7 @@ import { generateMockResponse } from "./mock-response"
 
 it("mamografia mantém a proibição de medicação na pele e não mostra aviso de remédio", () => {
   const r = generateMockResponse("mamografia bilateral qual o preparo", "patient", []).reply
-  expect(r).toMatch(/Não utilizar medicações sobre a pele na região da mama/)
+  expect(r).toMatch(/Não (utilizar|usar) medicações sobre a pele na região da mama/)
   expect(r).not.toMatch(/\*\*Medicamentos:\*\*/)
 })
 

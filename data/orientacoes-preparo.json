@@ -1132,6 +1132,60 @@
       "estado": "documental-pendente-udi"
     },
     {
+      "id": "mamo-exames-anteriores",
+      "aplicaA": {
+        "grupo": "mamografia"
+      },
+      "tipo": "levar",
+      "texto": "Trazer todos os exames de mamografia e ultrassonografia de mama anteriores.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "orientacoes-exames",
+        "local": "P42",
+        "trecho": "Trazer todos os exames de mamografia e ultrassonografia de mama anteriores."
+      },
+      "estado": "documental-pendente-udi"
+    },
+    {
+      "id": "mamo-sem-desodorante",
+      "aplicaA": {
+        "grupo": "mamografia"
+      },
+      "tipo": "restricao",
+      "texto": "Não usar desodorante antes de vir para o exame.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "orientacoes-exames",
+        "local": "P44",
+        "trecho": "Não utilizar desodorante antes de vir para o exame;"
+      },
+      "estado": "documental-pendente-udi"
+    },
+    {
+      "id": "mamo-sem-talco",
+      "aplicaA": {
+        "grupo": "mamografia"
+      },
+      "tipo": "restricao",
+      "texto": "Não usar talco na região das mamas nem nos arredores antes do exame.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "orientacoes-exames",
+        "local": "P45",
+        "trecho": "Não utilizar talco na região das mamas nem nos arredores antes do exame."
+      },
+      "estado": "documental-pendente-udi"
+    },
+    {
       "id": "tc-entero-macrogol",
       "aplicaA": {
         "exames": [
@@ -1364,6 +1418,106 @@
         "local": "rm_contraste",
         "trecho": "Paciente hipertenso NÃO suspender uso da medicação."
       }
+    },
+    {
+      "id": "densitometria-sem-jejum",
+      "aplicaA": {
+        "grupo": "densitometria_ossea"
+      },
+      "tipo": "jejum",
+      "texto": "Não é necessário jejum.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "densitometria_ossea",
+        "trecho": "Não é necessário jejum."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "densitometria-contraste-48h",
+      "aplicaA": {
+        "grupo": "densitometria_ossea"
+      },
+      "tipo": "restricao",
+      "texto": "Não fazer exames com contraste radiológico (bário, iodo, lipiodol) nas 48 horas antes do exame.",
+      "momento": {
+        "inicio": "-P2D"
+      },
+      "publico": [
+        "paciente",
+        "medico_solicitante"
+      ],
+      "indispensavel": true,
+      "fonte": {
+        "id": "catalogo",
+        "local": "densitometria_ossea",
+        "trecho": "Não realizar exames com contraste radiológico (bário, iodo, lipiodol) por pelo menos 48h antes da data agendada."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "densitometria-medicina-nuclear-24h",
+      "aplicaA": {
+        "grupo": "densitometria_ossea"
+      },
+      "tipo": "restricao",
+      "texto": "Não fazer exames de medicina nuclear com injeção de radiotraçador (principalmente cintilografia óssea) nas 24 horas antes do exame.",
+      "momento": {
+        "inicio": "-P1D"
+      },
+      "publico": [
+        "paciente",
+        "medico_solicitante"
+      ],
+      "indispensavel": true,
+      "fonte": {
+        "id": "catalogo",
+        "local": "densitometria_ossea",
+        "trecho": "Não realizar exames de medicina nuclear com injeção de radiotraçadores (principalmente cintilografia óssea) por pelo menos 24h antes."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "densitometria-roupas",
+      "aplicaA": {
+        "grupo": "densitometria_ossea"
+      },
+      "tipo": "outro",
+      "texto": "Vestir roupas confortáveis, sem excesso de objetos de metal, principalmente na região lombar e na cintura.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "densitometria_ossea",
+        "trecho": "Vestir roupas confortáveis e sem excesso de objetos metálicos, principalmente na região lombar e da cintura."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "densitometria-questionario",
+      "aplicaA": {
+        "grupo": "densitometria_ossea"
+      },
+      "tipo": "outro",
+      "texto": "Preencher o questionário de densitometria óssea antes do exame.",
+      "publico": [
+        "paciente",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "orientacoes-exames",
+        "local": "P52",
+        "trecho": "O paciente deverá preencher o formulário antes do exame (papel)"
+      },
+      "estado": "documental-pendente-udi",
+      "ressalva": "O formulário está em papel no setor."
     },
     {
       "id": "densitometria-calcio",

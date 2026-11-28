@@ -110,3 +110,11 @@ describe("grupo com mais de um código", () => {
     expect(noCatalogExamAnswer("clister opaco preparo", "patient")!.reply).toMatch(/enema opaco/)
   })
 })
+
+describe("pergunta só de jejum em exame sem jejum nas folhas", () => {
+  it.each(["RXURE", "RXMM1", "USAPU"])("%s diz que o jejum não está cadastrado, em vez de responder vazio", sigla => {
+    const exam = exams.find(e => e.sigla === sigla)!
+    const r = composeAnswer(`precisa de jejum? ${exam.nome}`, [exam], preparations, "patient", "precisa de jejum?")!
+    expect(r.reply).toMatch(/Não tenho o jejum deste exame cadastrado/)
+  })
+})
