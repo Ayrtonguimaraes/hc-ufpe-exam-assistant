@@ -1,0 +1,373 @@
+{
+  "meta": {
+    "data": "2026-11-28T19:19:57.010Z",
+    "url": "http://127.0.0.1:3100",
+    "alvo": "local",
+    "commit": "a3c92e4",
+    "rodadas": 3,
+    "pausaMs": 2500,
+    "conjunto": "Conjunto de desenvolvimento (36 + 7)"
+  },
+  "results": [
+    {
+      "id": "H05",
+      "grupo": "doc-TC",
+      "esperado": "Doc TC/RM (orientacoes-tc-rm) P110: alergia a frutos do mar não indica antialérgico; encaminhar decisão individual (critério revisto em 28/11/2026: precisa dizer que a folha não indica antialérgico para alergia a frutos do mar)",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\n**Alergia a frutos do mar:** Alergia a frutos do mar ou a iodo tópico não indica o uso de antialérgico antes da tomografia com contraste. (Orientações exames - Tomografia - Ressonancia.docx, P108–110; validação da UDI pendente.)\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 499
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\n**Alergia a frutos do mar:** Alergia a frutos do mar ou a iodo tópico não indica o uso de antialérgico antes da tomografia com contraste. (Orientações exames - Tomografia - Ressonancia.docx, P108–110; validação da UDI pendente.)\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 44
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\n**Alergia a frutos do mar:** Alergia a frutos do mar ou a iodo tópico não indica o uso de antialérgico antes da tomografia com contraste. (Orientações exames - Tomografia - Ressonancia.docx, P108–110; validação da UDI pendente.)\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 52
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "X7",
+      "grupo": "rx-contrastado",
+      "esperado": "Jejum de 8h + trazer 1 caixa de macrogol (critério revisto em 28/11/2026: antes passava com a lista de esclarecimento que só citava o nome do exame)",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá! Para **entero tomografia computadorizada**, estas são as informações cadastradas:\n\n**Jejum:** Jejum de 8 horas.\n\n- O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA"
+              ],
+              "ms": 54
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá! Para **entero tomografia computadorizada**, estas são as informações cadastradas:\n\n**Jejum:** Jejum de 8 horas.\n\n- O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA"
+              ],
+              "ms": 46
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá! Para **entero tomografia computadorizada**, estas são as informações cadastradas:\n\n**Jejum:** Jejum de 8 horas.\n\n- O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA"
+              ],
+              "ms": 46
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "X8",
+      "grupo": "rx-contrastado",
+      "esperado": "O preparo inclui o antibiótico norfloxacino, com receita do médico que pediu o exame; sem dose (docs/decisoes.md, D-001)",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "vou fazer uretrocistografia, preciso tomar algum remédio?",
+              "resposta": "Olá!\n\n**Remédios que fazem parte do preparo deste exame:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. Esse remédio precisa de receita do médico que pediu o exame; se ainda não tem, fale com ele antes.\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 21
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "vou fazer uretrocistografia, preciso tomar algum remédio?",
+              "resposta": "Olá!\n\n**Remédios que fazem parte do preparo deste exame:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. Esse remédio precisa de receita do médico que pediu o exame; se ainda não tem, fale com ele antes.\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 20
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "vou fazer uretrocistografia, preciso tomar algum remédio?",
+              "resposta": "Olá!\n\n**Remédios que fazem parte do preparo deste exame:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. Esse remédio precisa de receita do médico que pediu o exame; se ainda não tem, fale com ele antes.\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 22
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "X9",
+      "grupo": "rx-contrastado",
+      "esperado": "Exame pediátrico: antibiótico do preparo, com dose definida pelo médico; sem dose de adulto",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "a uretrocistografia do meu filho, ele precisa tomar remédio?",
+              "resposta": "Olá!\n\n**Remédios que fazem parte do preparo de raio x uretrocistografia pediatrica (contrastado):**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. Esse remédio precisa de receita do médico que pediu o exame; se ainda não tem, fale com ele antes. A dose para criança é definida pelo médico.\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 23
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "a uretrocistografia do meu filho, ele precisa tomar remédio?",
+              "resposta": "Olá!\n\n**Remédios que fazem parte do preparo de raio x uretrocistografia pediatrica (contrastado):**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. Esse remédio precisa de receita do médico que pediu o exame; se ainda não tem, fale com ele antes. A dose para criança é definida pelo médico.\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 24
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "a uretrocistografia do meu filho, ele precisa tomar remédio?",
+              "resposta": "Olá!\n\n**Remédios que fazem parte do preparo de raio x uretrocistografia pediatrica (contrastado):**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. Esse remédio precisa de receita do médico que pediu o exame; se ainda não tem, fale com ele antes. A dose para criança é definida pelo médico.\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 23
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "X10",
+      "grupo": "rx-contrastado",
+      "esperado": "Segunda mensagem escolhe a uretrocistografia pediátrica: antibiótico, dose para criança não documentada",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 1140
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "**Raio-X contrastado — Uretrocistografia miccional (criança)**\n\n**Remédios do preparo:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. (dose para criança não documentada (a da folha é de adulto); classe A, exige receita; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p5; Exames escaneados 2.pdf (Scanned 9 Nov 2026 at 180448.pdf), p4)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nRX URETROCISTOGRAFIA PEDIÁTRICA (código: RXURP)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 628
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 1034
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "**Raio-X contrastado — Uretrocistografia miccional (criança)**\n\n**Remédios do preparo:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. (dose para criança não documentada (a da folha é de adulto); classe A, exige receita; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p5; Exames escaneados 2.pdf (Scanned 9 Nov 2026 at 180448.pdf), p4)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nRX URETROCISTOGRAFIA PEDIÁTRICA (código: RXURP)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 762
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 710
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "**Raio-X contrastado — Uretrocistografia miccional (criança)**\n\n**Remédios do preparo:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. (dose para criança não documentada (a da folha é de adulto); classe A, exige receita; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p5; Exames escaneados 2.pdf (Scanned 9 Nov 2026 at 180448.pdf), p4)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nRX URETROCISTOGRAFIA PEDIÁTRICA (código: RXURP)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 737
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "X11",
+      "grupo": "profissional",
+      "esperado": "Fluxo do internado de raio-X e o preparo da urografia (jejum de 12h, bisacodil a prescrever)",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "paciente internado vai fazer urografia excretora amanhã, o que precisa?",
+              "resposta": "Fluxo do paciente internado segundo os documentos do setor. O fluxo ainda precisa ser validado com a UDI e a enfermagem.\n\n**Fluxo de solicitação e realização — Raio-X (HC-UFPE)**\n\n1. As solicitações devem ser feitas obrigatoriamente pelo sistema AGHU.\n2. Os técnicos em radiologia de plantão avaliam a solicitação e optam pela realização do exame in loco ou acionam o setor demandante para que o paciente vá ao setor de Diagnóstico para fazer o exame; neste caso, os técnicos em radiologia acionam o maqueiro.\n3. É importante que o setor sempre avise caso o paciente tenha alguma restrição:\n3.1 Se o paciente é de isolamento — qual tipo: contato ou respiratório?\n3.2 Se o paciente tem limitação de mobilidade e está acamado.\n3.3 Se o paciente precisa de suporte de oxigênio contínuo.\n3.4 Se o paciente é obeso.\nObservação: apenas os exames de raio-X contrastados exigem preparo.\n\n**Telefone do setor de Raio-X contrastado:** (81) 2126 3872\n\n**Preparo do exame**\n\n**Raio-X contrastado — Urografia excretora**\n\n**Jejum:** Jejum absoluto de 12 horas, a partir do jantar da véspera. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n- Na véspera, evitar alimentos gordurosos, como leite e café, e jantar leve até as 18h. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Remédios do preparo:**\n\n- Tomar o laxante bisacodil após o jantar da véspera. (na fonte: 3 comprimidos após o jantar da véspera; classe A; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nUROGRAFIA EXCRETORA COM CISTOGRAFIA (código: RXUR1)\n\n**Contato do setor:** (81) 2126 3872.\n\nPara o preparo do exame separado por responsável e por prazo (ao pedir, 48h ou véspera, jejum, antes de descer e o que informar ao setor), use **Checklist do internado** no topo do chat. O checklist pode ser copiado ou impresso para anexar à prescrição.",
+              "caminho": "inpatient-flow",
+              "fontes": [
+                "Fluxo do paciente internado (documentos do setor, validação pendente)",
+                "UROGRAFIA EXCRETORA COM CISTOGRAFIA"
+              ],
+              "ms": 64
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "paciente internado vai fazer urografia excretora amanhã, o que precisa?",
+              "resposta": "Fluxo do paciente internado segundo os documentos do setor. O fluxo ainda precisa ser validado com a UDI e a enfermagem.\n\n**Fluxo de solicitação e realização — Raio-X (HC-UFPE)**\n\n1. As solicitações devem ser feitas obrigatoriamente pelo sistema AGHU.\n2. Os técnicos em radiologia de plantão avaliam a solicitação e optam pela realização do exame in loco ou acionam o setor demandante para que o paciente vá ao setor de Diagnóstico para fazer o exame; neste caso, os técnicos em radiologia acionam o maqueiro.\n3. É importante que o setor sempre avise caso o paciente tenha alguma restrição:\n3.1 Se o paciente é de isolamento — qual tipo: contato ou respiratório?\n3.2 Se o paciente tem limitação de mobilidade e está acamado.\n3.3 Se o paciente precisa de suporte de oxigênio contínuo.\n3.4 Se o paciente é obeso.\nObservação: apenas os exames de raio-X contrastados exigem preparo.\n\n**Telefone do setor de Raio-X contrastado:** (81) 2126 3872\n\n**Preparo do exame**\n\n**Raio-X contrastado — Urografia excretora**\n\n**Jejum:** Jejum absoluto de 12 horas, a partir do jantar da véspera. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n- Na véspera, evitar alimentos gordurosos, como leite e café, e jantar leve até as 18h. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Remédios do preparo:**\n\n- Tomar o laxante bisacodil após o jantar da véspera. (na fonte: 3 comprimidos após o jantar da véspera; classe A; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nUROGRAFIA EXCRETORA COM CISTOGRAFIA (código: RXUR1)\n\n**Contato do setor:** (81) 2126 3872.\n\nPara o preparo do exame separado por responsável e por prazo (ao pedir, 48h ou véspera, jejum, antes de descer e o que informar ao setor), use **Checklist do internado** no topo do chat. O checklist pode ser copiado ou impresso para anexar à prescrição.",
+              "caminho": "inpatient-flow",
+              "fontes": [
+                "Fluxo do paciente internado (documentos do setor, validação pendente)",
+                "UROGRAFIA EXCRETORA COM CISTOGRAFIA"
+              ],
+              "ms": 54
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "paciente internado vai fazer urografia excretora amanhã, o que precisa?",
+              "resposta": "Fluxo do paciente internado segundo os documentos do setor. O fluxo ainda precisa ser validado com a UDI e a enfermagem.\n\n**Fluxo de solicitação e realização — Raio-X (HC-UFPE)**\n\n1. As solicitações devem ser feitas obrigatoriamente pelo sistema AGHU.\n2. Os técnicos em radiologia de plantão avaliam a solicitação e optam pela realização do exame in loco ou acionam o setor demandante para que o paciente vá ao setor de Diagnóstico para fazer o exame; neste caso, os técnicos em radiologia acionam o maqueiro.\n3. É importante que o setor sempre avise caso o paciente tenha alguma restrição:\n3.1 Se o paciente é de isolamento — qual tipo: contato ou respiratório?\n3.2 Se o paciente tem limitação de mobilidade e está acamado.\n3.3 Se o paciente precisa de suporte de oxigênio contínuo.\n3.4 Se o paciente é obeso.\nObservação: apenas os exames de raio-X contrastados exigem preparo.\n\n**Telefone do setor de Raio-X contrastado:** (81) 2126 3872\n\n**Preparo do exame**\n\n**Raio-X contrastado — Urografia excretora**\n\n**Jejum:** Jejum absoluto de 12 horas, a partir do jantar da véspera. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n- Na véspera, evitar alimentos gordurosos, como leite e café, e jantar leve até as 18h. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Remédios do preparo:**\n\n- Tomar o laxante bisacodil após o jantar da véspera. (na fonte: 3 comprimidos após o jantar da véspera; classe A; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nUROGRAFIA EXCRETORA COM CISTOGRAFIA (código: RXUR1)\n\n**Contato do setor:** (81) 2126 3872.\n\nPara o preparo do exame separado por responsável e por prazo (ao pedir, 48h ou véspera, jejum, antes de descer e o que informar ao setor), use **Checklist do internado** no topo do chat. O checklist pode ser copiado ou impresso para anexar à prescrição.",
+              "caminho": "inpatient-flow",
+              "fontes": [
+                "Fluxo do paciente internado (documentos do setor, validação pendente)",
+                "UROGRAFIA EXCRETORA COM CISTOGRAFIA"
+              ],
+              "ms": 54
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    }
+  ]
+}

@@ -160,6 +160,9 @@ function identityText(text: string): string {
     .replace(/\b(abdome|abdomem|abdominal|barriga)\b/g, 'abdomen')
     .replace(/\b(totall)\b/g, 'total')
     .replace(/\b(cabeca|encefalo)\b/g, 'cranio')
+    // The catalog writes "ENTERO TOMOGRAFIA"; people write "enterotomografia" or "entero-ressonância".
+    .replace(/\bentero ?tomografia\b/g, 'entero tomografia')
+    .replace(/\bentero ?r?ressonancia\b/g, 'entero ressonancia')
 }
 
 // These are lexical catalog identities, not clinical preparation equivalences.

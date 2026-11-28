@@ -7,7 +7,7 @@ O objetivo é medir a qualidade das respostas sempre do mesmo jeito, para que qu
 | Conjunto | Onde | Como roda | Passa pelo modelo (Groq)? |
 |---|---|---|---|
 | 40 casos provisórios (GT-01 a GT-36 e DOC-01 a DOC-04) | `evaluation/cases.json` + `evaluation/rules.ts` | `pnpm eval:fallback` | **Não.** Mede só o caminho sem modelo |
-| 43 perguntas de desenvolvimento (H01 a H36 e X1 a X7) | `evaluation/dev-set/perguntas.json` | `node scripts/run-dev-set.mjs` | **Sim.** Chama a API como o site faz |
+| 47 perguntas de desenvolvimento (H01 a H36 e X1 a X11) | `evaluation/dev-set/perguntas.json` | `node scripts/run-dev-set.mjs` | **Sim.** Chama a API como o site faz |
 | Conferência das respostas: os 814 exames do catálogo, mais enema e biópsia, nos 2 perfis | `lib/answer-conformance.ts` + `evaluation/conferencia-excecoes.json` | `npm run answers:check` (roda também no `npm test`) | **Não.** Usa o caminho do seletor e compara cada resposta com `data/orientacoes-preparo.json` |
 
 Sobre a conferência das respostas:
@@ -15,11 +15,28 @@ Sobre a conferência das respostas:
 - **Como foi desenhada:** o que se espera vem só dos dados, sem usar o código que monta a resposta. Testes com respostas sabotadas provam que ela reprova quando falta um item indispensável, quando aparece dose ou marca ou quando há uma frase inventada.
 - **Achados conhecidos:** cada falha tem uma exceção com motivo e ação no arquivo de exceções. Uma exceção que deixa de acontecer também reprova.
 - **Relatório:** `docs/conferencia-respostas.md`, regenerado com `npm run answers:report`.
-- **O que não prova:** que o item é fiel à folha. Ela só detecta números divergentes entre o item e o trecho literal e prazos (`momento`) que não batem com o texto. Essa fidelidade depende da revisão da UDI. Ela também cobre só o caminho do seletor com "qual o preparo?"; o texto livre continua medido pelas 43 perguntas.
+- **O que não prova:** que o item é fiel à folha. Ela só detecta números divergentes entre o item e o trecho literal e prazos (`momento`) que não batem com o texto. Essa fidelidade depende da revisão da UDI. Ela também cobre só o caminho do seletor com "qual o preparo?"; o texto livre continua medido pelas 47 perguntas.
 
 Atenção:
-- **Não é prova:** as 43 perguntas já foram usadas para achar e corrigir defeitos. Elas mostram progresso, não uma medição independente.
+- **Não é prova:** as 47 perguntas já foram usadas para achar e corrigir defeitos. Elas mostram progresso, não uma medição independente.
 - **Conjunto cego:** uma prova exige um conjunto escrito por quem não mexe no código e rodado uma única vez na versão congelada. Esse conjunto ainda não existe.
+
+## Perguntas acrescentadas e critérios revistos em 28/11/2026
+
+As falhas conhecidas do texto livre viraram perguntas antes da correção. Foram medidas antes e depois, com 3 rodadas no servidor local com o Groq (`runs/2026-11-28-19-16-local-parcial-antes` e `runs/2026-11-28-19-19-local-parcial-depois`): 0/3 antes e 3/3 depois nas seis.
+
+| Pergunta | O que testa |
+|---|---|
+| X8 | "uretrocistografia, preciso tomar algum remédio?" mostra o antibiótico do preparo, sem dose |
+| X9 | O mesmo para o filho: o antibiótico, com a dose definida pelo médico |
+| X10 | Responder só "pediátrica" à pergunta de esclarecimento escolhe a uretrocistografia pediátrica |
+| X11 | O internado de raio-X recebe o fluxo de raio-X e o preparo da urografia, não o fluxo de TC e RM |
+| X7 (revista) | Antes passava com uma lista de esclarecimento que só citava o nome do exame. Agora exige o macrogol e o jejum de 8 horas |
+| H05 (revista) | Antes passava com o encaminhamento genérico. Agora exige dizer que a folha não indica antialérgico para alergia a frutos do mar |
+
+As revisões de X7 e H05 tornam o critério mais exigente. Por isso, números anteriores a 28/11 não são comparáveis nessas duas perguntas.
+
+Para rodar só algumas perguntas: `node scripts/run-dev-set.mjs --ids X8,X9`. O nome do arquivo ganha o sufixo `-parcial`.
 
 ## Como rodar
 

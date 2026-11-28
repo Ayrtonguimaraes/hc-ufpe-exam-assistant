@@ -1235,6 +1235,26 @@
       "estado": "documental-pendente-udi"
     },
     {
+      "id": "tc-contraste-alergia-frutos-do-mar",
+      "aplicaA": {
+        "grupo": "tc_contraste"
+      },
+      "tipo": "outro",
+      "texto": "Alergia a frutos do mar ou a iodo tópico não indica o uso de antialérgico antes da tomografia com contraste.",
+      "condicao": "alergia_frutos_do_mar_ou_iodo_topico",
+      "indispensavel": false,
+      "publico": [
+        "paciente",
+        "medico_solicitante"
+      ],
+      "fonte": {
+        "id": "orientacoes-tc-rm",
+        "local": "P108–110",
+        "trecho": "Não indicado uso de antialérgico para pacientes: ... Com alergia a frutos do mar ou iodo tópico;"
+      },
+      "estado": "documental-pendente-udi"
+    },
+    {
       "id": "tc-hemodialise",
       "aplicaA": {
         "grupo": "tc_contraste"

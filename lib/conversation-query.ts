@@ -32,5 +32,7 @@ export function conversationQuery(message: string, history: ChatMessage[]): stri
   // Only inherit context for explicit continuations or short clarification answers.
   if (names.test(q) || /\b(vou fazer|outro exame|agora farei)\b/.test(q)) return active
   if (active && (/\b(contraste|sedacao|documentos|levar|chegar|jejum|preparo|hora|horas)\b/.test(q) || region.test(q))) return active
+  // A short answer choosing between the listed variants (age or side) narrows the exam already in the conversation.
+  if (active && q.split(' ').length <= 5 && /\b(pediatric[ao]|infantil|crianca|adult[oa]|retrograda|miccional|direit[oa]|esquerd[oa]|bilateral)\b/.test(q)) return `${active} ${message}`
   return message
 }

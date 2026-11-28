@@ -59,3 +59,9 @@ it("dois nomes técnicos na mesma mensagem pedem um exame de cada vez", async ()
   expect(data.reason).toBe("several-exams")
   expect(data.reply).toMatch(/um de cada vez/)
 })
+
+it("enterotomografia em uma palavra encontra a entero tomografia", async () => {
+  const data = await (await ask("enterotomografia, qual o preparo?")).json()
+  expect(data.reply).toMatch(/trazer 1 caixa de macrogol/)
+  expect(data.reply).not.toMatch(/condutos auditivos|articula/i)
+})
