@@ -50,8 +50,11 @@ export const MIGRATED_GROUPS = [
 export const norm = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\*\*/g, "").replace(/\s+/g, " ").trim()
 
-/** Dose, esquema ou quantidade: o paciente nunca deve ver isso (decisão de 16/11/2026). */
-export const DOSE = /\b\d+\s*(mg|ml|gotas?|comprimidos?|capsulas?|vidros?|caixas?|envelopes?)\b|\bde \d+ em \d+ ?(h|horas)\b|\b\d+\/\d+ ?h\b/
+/**
+ * Dose, esquema ou quantidade: o paciente nunca deve ver isso (docs/decisoes.md, D-001).
+ * Exceção da D-002: "trazer N caixa(s)" diz o que levar ao hospital, não quanto tomar.
+ */
+export const DOSE = /(?<!trazer )\b\d+\s*(mg|ml|gotas?|comprimidos?|capsulas?|vidros?|caixas?|envelopes?)\b|\bde \d+ em \d+ ?(h|horas)\b|\b\d+\/\d+ ?h\b/
 
 const EXTRA_BRANDS = ["polaramine", "dulcolax", "ducolax", "luftal", "buscopan", "muvinlax", "laxol", "naturetti", "tylenol", "dramin"]
 /** Nomes comerciais citados nos dados mais alguns que o cadastro herdado usa. */

@@ -22,7 +22,7 @@ O assistente de preparo de exames do HC-UFPE usa as folhas e documentos da UDI l
 
 - **O que a fonte diz:** "Enterotomografia: Jejum de 08h + preparo (trazer 01 caixa de muvinlax OU macrogol)"
 - **Fonte:** Orientações exames - Tomografia - Ressonancia.docx, P97; ORIENTACÕES PARA TOMOGRAFIA HC -UFPE.pdf, p1
-- **Como o assistente registra:** Enterotomografia: trazer uma caixa de macrogol (Muvinlax) para o preparo, além do jejum de 8 horas.
+- **Como o assistente registra:** Enterotomografia: trazer uma caixa de macrogol para o preparo, além do jejum de 8 horas.
 - **Classificação proposta:** classe A (indispensável para o exame); indispensável; não exige receita
 - **Situação:** documental, aguardando validação
 - **Revisão da UDI:** ( ) correto  ( ) corrigir: ________________________________________

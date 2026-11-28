@@ -26,15 +26,12 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | Exames sem código no catálogo conferidos pela mensagem (enema opaco, biópsia pulmonar) | 2 |
 | Respostas conferidas (cada exame nos 2 perfis) | 1632 |
 | Exames que já respondem pelo formato único | 18 |
-| Falhas encontradas | 2 |
+| Falhas encontradas | 0 |
 | Falhas sem exceção registrada | 0 |
 
 ## Falhas
 
-| Exame | Perfil | Checagem | Detalhe | Motivo registrado |
-|---|---|---|---|---|
-| ENTTC | patient | dose-ao-paciente | "1 caixa" | O texto da enterotomografia (fato tc-entero-additional, escrito em 16/11 no PR #24) diz ao paciente para trazer 1 caixa de macrogol. "1 caixa" é o que levar, não dose, mas a regra atual reprova qualquer quantidade. A linha também aparece sob o rótulo "Jejum". Decisão pendente do dono da política de medicamentos. |
-| ENTTC | patient | marca-ao-paciente | "muvinlax" | O mesmo texto, escrito em 16/11 no PR #24, cita a marca Muvinlax ao paciente ("por exemplo, Muvinlax"), contra a regra de não mostrar marca. |
+Nenhuma.
 
 As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o motivo. Uma exceção que deixa de acontecer também reprova o teste, para a lista não envelhecer.
 
@@ -73,6 +70,4 @@ Estes exames têm itens no formato único, mas o chat ainda responde pelo caminh
 
 Duas regras. Todo número do texto e da dose de um item precisa aparecer no trecho literal da folha guardado no item. E o prazo em ISO 8601 (`momento`), que o checklist do internado usa para calcular datas, precisa bater com o texto: `-P1D` com véspera, `-P2D` com antevéspera ou 48 horas, `PT12H` com 12 horas.
 
-| Item | Achado | Motivo registrado |
-|---|---|---|
-| rx-enema-v1-cronograma-vespera | número(s) 21 fora do trecho da folha | Na folha (raio-X contrastados, p7), o cronograma de água, chá e mingau vai das 7h às 20h; às 21h é o horário do bisacodil. O item diz "das 7h às 21h". |
+Nenhum número divergente.
