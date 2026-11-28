@@ -48,6 +48,22 @@ function drugLine(i: StandardItem, profile: Profile, child: boolean): string {
   return m.classe === "A" ? `${text} ${who}${kid}` : `Se o médico indicar: ${text}${kid}`
 }
 
+/**
+ * The preparation medicines of the exams, as the patient or the professional sees them (docs/decisoes.md, D-001):
+ * one line per item, a child's dose left to the physician when every exam is pediatric or the person says it is a child.
+ */
+export function preparationDrugLines(exams: Exame[], profile: Profile, childHint = false): string[] {
+  const seen = new Set<string>()
+  const lines: string[] = []
+  const child = childHint || (exams.length > 0 && exams.every(isChild))
+  for (const exam of exams) for (const i of answerItems(exam)) {
+    if (!i.medicamento || i.medicamento.classe === "D" || seen.has(i.id)) continue
+    seen.add(i.id)
+    lines.push(drugLine(i, profile, child))
+  }
+  return lines
+}
+
 const line = (i: StandardItem, profile: Profile) => {
   const conflict = i.estado === "conflito-pendente"
   if (profile === "professional") return `${conflict ? "[folhas divergentes] " : ""}${i.texto}${i.ressalva ? ` (${i.ressalva})` : ""} (fonte: ${cite(i)})`
@@ -127,4 +143,11 @@ export function noCatalogExamAnswer(message: string, profile: Profile): { reply:
     return { reply: greet(body), sources: [{ nome: "BIÓPSIA PULMONAR GUIADA POR TOMOGRAFIA (folha, sem código no catálogo)", evidenceStatus: "documentary-only", evidence: evidenceOf(items) }] }
   }
   return null
+}
+
+/** A documented answer for a contrast allergy question that names seafood or topical iodine (folha de TC, P108–110). */
+export function seafoodAllergyNote(message: string): string | null {
+  if (!/\b(camarao|camaroes|frutos do mar|marisco|mariscos|crustaceos?|iodo topico)\b/.test(normalize(message))) return null
+  const item = allItems.find(i => i.id === "tc-contraste-alergia-frutos-do-mar")
+  return item ? `${item.texto} (${sources[item.fonte.id]?.title ?? item.fonte.id}, ${item.fonte.local}; validação da UDI pendente.)` : null
 }

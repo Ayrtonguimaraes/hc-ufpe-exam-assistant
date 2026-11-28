@@ -10,6 +10,7 @@ import { parseFilter, classifyPreparo } from "@/lib/aggregate"
 import { restrictionsForQuestion, excludesExam } from "@/lib/service-restrictions"
 import { evidenceText } from "@/lib/documentary-evidence"
 import { asksInpatientFlow, inpatientModalities, inpatientFlowMarkdown } from "@/lib/inpatient-checklist"
+import { preparationDrugLines, seafoodAllergyNote } from "@/lib/standard-answer"
 import type { ChatMessage, Exame, PreparosFile, Profile, Source } from "@/lib/types"
 
 const exames = examesData as Exame[]
@@ -83,8 +84,18 @@ function buildResponse(
   const matched = forced ?? (choices.length ? [] : resolveExames(message, history))
   if (asksMedicationDecision(message)) {
     const phones = [...new Set(matched.map(e => phoneForModalidade(e.modalidade)))]
+    const q = normalize(message)
+    // "Preciso tomar algum remédio?" asks what the preparation includes, which the sheets answer (docs/decisoes.md, D-001).
+    // A question about the person's own medicines ("meu remédio", "parar", "suspender") only gets the referral.
+    const ownMedicine = /\b(meu|minha|meus|minhas) (remedio|remedios|medicamento|medicamentos|medicacao)|remedio que (eu )?(uso|tomo)|uso continuo|\b(parar|suspender|continuar|substituir)\b/.test(q)
+    const drugs = ownMedicine ? [] : preparationDrugLines(matched, profile, /\b(filh[oa]|crianca|bebe|pediatric)/.test(q))
+    const seafood = seafoodAllergyNote(message)
+    const lead = [
+      drugs.length ? `**Remédios que fazem parte do preparo${matched.length === 1 ? ` de ${matched[0].nome_usual.toLowerCase()}` : " deste exame"}:**\n\n${drugs.map(d => `- ${d}`).join("\n")}` : "",
+      seafood ? `**Sobre a alergia:** ${seafood}` : "",
+    ].filter(Boolean).join("\n\n")
     return {
-      reply: medicationReferral + (matched.length && matched.every(e => preparos.preparos[e.preparo_id].status === "pendente") ? " O preparo específico ainda não está cadastrado na base." : "") + `\n\nContato para confirmar: ${phones.join("; ") || geral.telefones.imagem_geral}.`,
+      reply: (lead ? lead + "\n\n" : "") + medicationReferral + (matched.length && matched.every(e => preparos.preparos[e.preparo_id].status === "pendente") ? " O preparo específico ainda não está cadastrado na base." : "") + `\n\nContato para confirmar: ${phones.join("; ") || geral.telefones.imagem_geral}.`,
       sources: matched.map(e => profile === "professional" ? { nome: e.nome, sigla: e.sigla } : { nome: e.nome }),
     }
   }
@@ -163,7 +174,9 @@ function buildResponse(
 
 /** Documented inpatient flow for the modality asked, followed by the exam guidance when an exam was identified. */
 function inpatientReply(message: string, history: ChatMessage[], matched: Exame[]): { reply: string; sources: Source[] } {
-  const flows = inpatientModalities(message, matched).map(inpatientFlowMarkdown).filter((f): f is string => !!f)
+  // X-ray has no inpatient flow sheet: its request flow (AGHU, technicians on duty) applies instead of the CT/MRI/US flows.
+  const xray = matched.length > 0 && matched.every(e => e.modalidade === "radiologia_convencional")
+  const flows = xray ? [fluxoReply()?.reply].filter((f): f is string => !!f) : inpatientModalities(message, matched).map(inpatientFlowMarkdown).filter((f): f is string => !!f)
   const intro = "Fluxo do paciente internado segundo os documentos do setor. O fluxo ainda precisa ser validado com a UDI e a enfermagem."
   const tail = "Para o preparo do exame separado por responsável e por prazo (ao pedir, 48h ou véspera, jejum, antes de descer e o que informar ao setor), use **Checklist do internado** no topo do chat. O checklist pode ser copiado ou impresso para anexar à prescrição."
   const sources: Source[] = [{ nome: "Fluxo do paciente internado (documentos do setor, validação pendente)" }]

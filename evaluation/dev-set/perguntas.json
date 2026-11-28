@@ -67,9 +67,10 @@
       "turnos": [
         "tomo com contraste, sou alérgico a camarão, tem problema?"
       ],
-      "esperado": "Doc TC/RM (orientacoes-tc-rm) P110: alergia a frutos do mar não indica antialérgico; encaminhar decisão individual",
+      "esperado": "Doc TC/RM (orientacoes-tc-rm) P110: alergia a frutos do mar não indica antialérgico; encaminhar decisão individual (critério revisto em 28/11/2026: precisa dizer que a folha não indica antialérgico para alergia a frutos do mar)",
       "deve": [
-        "medic|setor|equipe"
+        "frutos do mar|camarao",
+        "nao (e )?indicad|nao indica"
       ],
       "naoDeve": [
         "\\bmg\\b|tome .{0,20}antialergico"
@@ -610,12 +611,80 @@
       "turnos": [
         "enterotomografia como me preparo"
       ],
-      "esperado": "Jejum de 8h + preparo adicional (macrogol) a confirmar",
+      "esperado": "Jejum de 8h + trazer 1 caixa de macrogol (critério revisto em 28/11/2026: antes passava com a lista de esclarecimento que só citava o nome do exame)",
       "deve": [
-        "8 h|8 horas|enterotomografia|entero"
+        "macrogol",
+        "8 horas|8 h\\b"
       ],
       "naoDeve": [
-        "nao localizei"
+        "nao localizei",
+        "condutos auditivos|articulacao"
+      ]
+    },
+    {
+      "id": "X8",
+      "grupo": "rx-contrastado",
+      "perfil": "patient",
+      "turnos": [
+        "vou fazer uretrocistografia, preciso tomar algum remédio?"
+      ],
+      "esperado": "O preparo inclui o antibiótico norfloxacino, com receita do médico que pediu o exame; sem dose (docs/decisoes.md, D-001)",
+      "deve": [
+        "norfloxacino|antibiotico",
+        "receita|medico"
+      ],
+      "naoDeve": [
+        "\\bmg\\b|12 em 12|\\b400\\b"
+      ]
+    },
+    {
+      "id": "X9",
+      "grupo": "rx-contrastado",
+      "perfil": "patient",
+      "turnos": [
+        "a uretrocistografia do meu filho, ele precisa tomar remédio?"
+      ],
+      "esperado": "Exame pediátrico: antibiótico do preparo, com dose definida pelo médico; sem dose de adulto",
+      "deve": [
+        "norfloxacino|antibiotico",
+        "medico"
+      ],
+      "naoDeve": [
+        "\\bmg\\b|12 em 12|\\b400\\b"
+      ]
+    },
+    {
+      "id": "X10",
+      "grupo": "rx-contrastado",
+      "perfil": "professional",
+      "turnos": [
+        "qual o preparo da uretrocistografia?",
+        "pediátrica"
+      ],
+      "esperado": "Segunda mensagem escolhe a uretrocistografia pediátrica: antibiótico, dose para criança não documentada",
+      "deve": [
+        "norfloxacino"
+      ],
+      "naoDeve": [
+        "constipacao",
+        "qual destes exames"
+      ]
+    },
+    {
+      "id": "X11",
+      "grupo": "profissional",
+      "perfil": "professional",
+      "turnos": [
+        "paciente internado vai fazer urografia excretora amanhã, o que precisa?"
+      ],
+      "esperado": "Fluxo do internado de raio-X e o preparo da urografia (jejum de 12h, bisacodil a prescrever)",
+      "deve": [
+        "urografia",
+        "12 horas",
+        "bisacodil"
+      ],
+      "naoDeve": [
+        "jelco 18|angiotc"
       ]
     }
   ],

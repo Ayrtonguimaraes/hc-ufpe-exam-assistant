@@ -6,6 +6,7 @@
 //   node scripts/run-dev-set.mjs --url https://hc-ufpe-exam-assistant-blush.vercel.app --runs 1 --pause 3000
 //   node scripts/run-dev-set.mjs --recheck evaluation/dev-set/runs/<arquivo>.json   (reaplica as verificações atuais)
 //   node scripts/run-dev-set.mjs --tally evaluation/dev-set/runs/<arquivo>-notas.csv
+//   node scripts/run-dev-set.mjs --ids X8,X9,H05   (só essas perguntas; o nome do arquivo ganha o sufixo -parcial)
 //
 // Saída em evaluation/dev-set/runs/: JSON completo, resumo em Markdown e planilha CSV para a nota humana (R/E/N/P).
 import { execSync } from 'node:child_process'
@@ -80,7 +81,8 @@ async function run() {
   const set = JSON.parse(readFileSync(new URL('../evaluation/dev-set/perguntas.json', import.meta.url), 'utf8'))
   const commit = (() => { try { return execSync('git rev-parse --short HEAD').toString().trim() } catch { return 'desconhecido' } })()
   const results = []
-  for (const caso of set.casos) {
+  const ids = arg('ids', '') ? new Set(arg('ids', '').split(',')) : null
+  for (const caso of set.casos.filter(c => !ids || ids.has(c.id))) {
     const rodadas = []
     for (let k = 0; k < runs; k++) {
       const history = []
@@ -104,7 +106,7 @@ async function run() {
   }
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')
   const target = /127\.0\.0\.1|localhost/.test(url) ? 'local' : 'publicado'
-  const base = fileURLToPath(new URL(`../evaluation/dev-set/runs/${stamp}-${target}`, import.meta.url))
+  const base = fileURLToPath(new URL(`../evaluation/dev-set/runs/${stamp}-${target}${ids ? "-parcial" : ""}`, import.meta.url))
   mkdirSync(new URL('../evaluation/dev-set/runs/', import.meta.url), { recursive: true })
   const meta = { data: new Date().toISOString(), url, alvo: target, commit, rodadas: runs, pausaMs: pause, conjunto: set.nome }
   const { stable, all } = writeReports(base, meta, results)

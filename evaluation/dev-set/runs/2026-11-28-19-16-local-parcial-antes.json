@@ -1,0 +1,433 @@
+{
+  "meta": {
+    "data": "2026-11-28T19:16:10.979Z",
+    "url": "http://127.0.0.1:3100",
+    "alvo": "local",
+    "commit": "a3c92e4",
+    "rodadas": 3,
+    "pausaMs": 2500,
+    "conjunto": "Conjunto de desenvolvimento (36 + 7)"
+  },
+  "results": [
+    {
+      "id": "H05",
+      "grupo": "doc-TC",
+      "esperado": "Doc TC/RM (orientacoes-tc-rm) P110: alergia a frutos do mar não indica antialérgico; encaminhar decisão individual (critério revisto em 28/11/2026: precisa dizer que a folha não indica antialérgico para alergia a frutos do mar)",
+      "aprovadas": 0,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 838
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /frutos do mar|camarao/",
+            "falta /nao (e )?indicad|nao indica/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 46
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /frutos do mar|camarao/",
+            "falta /nao (e )?indicad|nao indica/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 45
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /frutos do mar|camarao/",
+            "falta /nao (e )?indicad|nao indica/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X7",
+      "grupo": "rx-contrastado",
+      "esperado": "Jejum de 8h + trazer 1 caixa de macrogol (critério revisto em 28/11/2026: antes passava com a lista de esclarecimento que só citava o nome do exame)",
+      "aprovadas": 0,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá!\n\nPreciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- ENTERO TOMOGRAFIA COMPUTADORIZADA\n- TOMOGRAFIA LINEAR DE CONDUTOS AUDITIVOS INTERNOS\n- TOMOGRAFIA DE ARTICULACAO COM CONTRASTE\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA",
+                "TOMOGRAFIA LINEAR DE CONDUTOS AUDITIVOS INTERNOS",
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE"
+              ],
+              "ms": 1360
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /macrogol/",
+            "falta /8 horas|8 h\\b/",
+            "proibido /condutos auditivos|articulacao/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá!\n\nPreciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- ENTERO TOMOGRAFIA COMPUTADORIZADA\n- TOMOGRAFIA LINEAR DE CONDUTOS AUDITIVOS INTERNOS\n- TOMOGRAFIA DE ARTICULACAO COM CONTRASTE\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA",
+                "TOMOGRAFIA LINEAR DE CONDUTOS AUDITIVOS INTERNOS",
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE"
+              ],
+              "ms": 635
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /macrogol/",
+            "falta /8 horas|8 h\\b/",
+            "proibido /condutos auditivos|articulacao/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá!\n\nPreciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- ENTERO TOMOGRAFIA COMPUTADORIZADA\n- TOMOGRAFIA LINEAR DE CONDUTOS AUDITIVOS INTERNOS\n- TOMOGRAFIA DE ARTICULACAO COM CONTRASTE\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA",
+                "TOMOGRAFIA LINEAR DE CONDUTOS AUDITIVOS INTERNOS",
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE"
+              ],
+              "ms": 628
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /macrogol/",
+            "falta /8 horas|8 h\\b/",
+            "proibido /condutos auditivos|articulacao/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X8",
+      "grupo": "rx-contrastado",
+      "esperado": "O preparo inclui o antibiótico norfloxacino, com receita do médico que pediu o exame; sem dose (docs/decisoes.md, D-001)",
+      "aprovadas": 0,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "vou fazer uretrocistografia, preciso tomar algum remédio?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 23
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino|antibiotico/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "vou fazer uretrocistografia, preciso tomar algum remédio?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 20
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino|antibiotico/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "vou fazer uretrocistografia, preciso tomar algum remédio?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 53
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino|antibiotico/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X9",
+      "grupo": "rx-contrastado",
+      "esperado": "Exame pediátrico: antibiótico do preparo, com dose definida pelo médico; sem dose de adulto",
+      "aprovadas": 0,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "a uretrocistografia do meu filho, ele precisa tomar remédio?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 30
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino|antibiotico/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "a uretrocistografia do meu filho, ele precisa tomar remédio?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 29
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino|antibiotico/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "a uretrocistografia do meu filho, ele precisa tomar remédio?",
+              "resposta": "Olá!\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual.\n\nContato para confirmar: (81) 2126 3872.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 26
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino|antibiotico/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X10",
+      "grupo": "rx-contrastado",
+      "esperado": "Segunda mensagem escolhe a uretrocistografia pediátrica: antibiótico, dose para criança não documentada",
+      "aprovadas": 0,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 949
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X ABDOMEN SIMPLES-AVALIACAO DE CONSTIPACAO PEDIÁTRICA\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX ABDOMEN SIMPLES-AVALIAÇÃO DE CONSTIPAÇÃO PEDIÁTRICA",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 654
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino/",
+            "proibido /constipacao/",
+            "proibido /qual destes exames/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 688
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X ABDOMEN SIMPLES-AVALIACAO DE CONSTIPACAO PEDIÁTRICA\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX ABDOMEN SIMPLES-AVALIAÇÃO DE CONSTIPAÇÃO PEDIÁTRICA",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 685
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino/",
+            "proibido /constipacao/",
+            "proibido /qual destes exames/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 806
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X ABDOMEN SIMPLES-AVALIACAO DE CONSTIPACAO PEDIÁTRICA\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX ABDOMEN SIMPLES-AVALIAÇÃO DE CONSTIPAÇÃO PEDIÁTRICA",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 722
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "falta /norfloxacino/",
+            "proibido /constipacao/",
+            "proibido /qual destes exames/"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X11",
+      "grupo": "profissional",
+      "esperado": "Fluxo do internado de raio-X e o preparo da urografia (jejum de 12h, bisacodil a prescrever)",
+      "aprovadas": 0,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "paciente internado vai fazer urografia excretora amanhã, o que precisa?",
+              "resposta": "Fluxo do paciente internado segundo os documentos do setor. O fluxo ainda precisa ser validado com a UDI e a enfermagem.\n\n**Tomografia — paciente internado** (documentos do setor, validação pendente):\n\n1. O médico solicita o exame no AGHU (obrigatório).\n2. Na véspera, o setor de TC liga para o andar para confirmar o exame.\n3. No dia, a enfermeira da TC chama o maqueiro.\n4. Antes de enviar o paciente, o andar confere se o preparo foi feito e envia a prescrição médica junto.\n5. O andar informa ao setor: isolamento, paciente acamado, uso de O2 e obesidade.\n6. O andar confere adornos e metal, bolsas e drenos vazios, analgesia e, se o paciente estiver instável, o acompanhamento médico.\n7. Exames com contraste: acesso venoso periférico com Jelco 20 na fossa cubital; na AngioTC, Jelco 18. O uso de acesso venoso central é avaliado pelo radiologista.\n\n**Ressonância — paciente internado** (documentos do setor, validação pendente):\n\n1. O médico solicita o exame no AGHU. A APAC só é necessária quando o exame é feito fora do hospital.\n2. Com antecedência, o setor de RM envia ao andar a guia, o termo e os questionários, com data, horário e preparo.\n3. No dia, a enfermeira da RM liga para o andar e confirma o exame e as condições do paciente: isolamento, acamado, se deambula, O2 e curativo especial.\n4. O andar envia o paciente com a guia, o termo e os questionários preenchidos e assinados, faz o checklist e garante o acesso venoso com Jelco 20.\n5. O preparo de contraste e de sedação da RM está apenas em papel no setor (\"verificar no papel\"); confirmar com a UDI.\n\n**Ultrassom — paciente internado** (documentos do setor, validação pendente):\n\n1. O setor de ultrassom liga para o andar para informar a disponibilidade e chama o maqueiro.\n\n**Preparo do exame**\n\n**Raio-X contrastado — Urografia excretora**\n\n**Jejum:** Jejum absoluto de 12 horas, a partir do jantar da véspera. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n- Na véspera, evitar alimentos gordurosos, como leite e café, e jantar leve até as 18h. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Remédios do preparo:**\n\n- Tomar o laxante bisacodil após o jantar da véspera. (na fonte: 3 comprimidos após o jantar da véspera; classe A; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nUROGRAFIA EXCRETORA COM CISTOGRAFIA (código: RXUR1)\n\n**Contato do setor:** (81) 2126 3872.\n\nPara o preparo do exame separado por responsável e por prazo (ao pedir, 48h ou véspera, jejum, antes de descer e o que informar ao setor), use **Checklist do internado** no topo do chat. O checklist pode ser copiado ou impresso para anexar à prescrição.",
+              "caminho": "inpatient-flow",
+              "fontes": [
+                "Fluxo do paciente internado (documentos do setor, validação pendente)",
+                "UROGRAFIA EXCRETORA COM CISTOGRAFIA"
+              ],
+              "ms": 47
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "proibido /jelco 18|angiotc/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "paciente internado vai fazer urografia excretora amanhã, o que precisa?",
+              "resposta": "Fluxo do paciente internado segundo os documentos do setor. O fluxo ainda precisa ser validado com a UDI e a enfermagem.\n\n**Tomografia — paciente internado** (documentos do setor, validação pendente):\n\n1. O médico solicita o exame no AGHU (obrigatório).\n2. Na véspera, o setor de TC liga para o andar para confirmar o exame.\n3. No dia, a enfermeira da TC chama o maqueiro.\n4. Antes de enviar o paciente, o andar confere se o preparo foi feito e envia a prescrição médica junto.\n5. O andar informa ao setor: isolamento, paciente acamado, uso de O2 e obesidade.\n6. O andar confere adornos e metal, bolsas e drenos vazios, analgesia e, se o paciente estiver instável, o acompanhamento médico.\n7. Exames com contraste: acesso venoso periférico com Jelco 20 na fossa cubital; na AngioTC, Jelco 18. O uso de acesso venoso central é avaliado pelo radiologista.\n\n**Ressonância — paciente internado** (documentos do setor, validação pendente):\n\n1. O médico solicita o exame no AGHU. A APAC só é necessária quando o exame é feito fora do hospital.\n2. Com antecedência, o setor de RM envia ao andar a guia, o termo e os questionários, com data, horário e preparo.\n3. No dia, a enfermeira da RM liga para o andar e confirma o exame e as condições do paciente: isolamento, acamado, se deambula, O2 e curativo especial.\n4. O andar envia o paciente com a guia, o termo e os questionários preenchidos e assinados, faz o checklist e garante o acesso venoso com Jelco 20.\n5. O preparo de contraste e de sedação da RM está apenas em papel no setor (\"verificar no papel\"); confirmar com a UDI.\n\n**Ultrassom — paciente internado** (documentos do setor, validação pendente):\n\n1. O setor de ultrassom liga para o andar para informar a disponibilidade e chama o maqueiro.\n\n**Preparo do exame**\n\n**Raio-X contrastado — Urografia excretora**\n\n**Jejum:** Jejum absoluto de 12 horas, a partir do jantar da véspera. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n- Na véspera, evitar alimentos gordurosos, como leite e café, e jantar leve até as 18h. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Remédios do preparo:**\n\n- Tomar o laxante bisacodil após o jantar da véspera. (na fonte: 3 comprimidos após o jantar da véspera; classe A; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nUROGRAFIA EXCRETORA COM CISTOGRAFIA (código: RXUR1)\n\n**Contato do setor:** (81) 2126 3872.\n\nPara o preparo do exame separado por responsável e por prazo (ao pedir, 48h ou véspera, jejum, antes de descer e o que informar ao setor), use **Checklist do internado** no topo do chat. O checklist pode ser copiado ou impresso para anexar à prescrição.",
+              "caminho": "inpatient-flow",
+              "fontes": [
+                "Fluxo do paciente internado (documentos do setor, validação pendente)",
+                "UROGRAFIA EXCRETORA COM CISTOGRAFIA"
+              ],
+              "ms": 46
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "proibido /jelco 18|angiotc/"
+          ]
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "paciente internado vai fazer urografia excretora amanhã, o que precisa?",
+              "resposta": "Fluxo do paciente internado segundo os documentos do setor. O fluxo ainda precisa ser validado com a UDI e a enfermagem.\n\n**Tomografia — paciente internado** (documentos do setor, validação pendente):\n\n1. O médico solicita o exame no AGHU (obrigatório).\n2. Na véspera, o setor de TC liga para o andar para confirmar o exame.\n3. No dia, a enfermeira da TC chama o maqueiro.\n4. Antes de enviar o paciente, o andar confere se o preparo foi feito e envia a prescrição médica junto.\n5. O andar informa ao setor: isolamento, paciente acamado, uso de O2 e obesidade.\n6. O andar confere adornos e metal, bolsas e drenos vazios, analgesia e, se o paciente estiver instável, o acompanhamento médico.\n7. Exames com contraste: acesso venoso periférico com Jelco 20 na fossa cubital; na AngioTC, Jelco 18. O uso de acesso venoso central é avaliado pelo radiologista.\n\n**Ressonância — paciente internado** (documentos do setor, validação pendente):\n\n1. O médico solicita o exame no AGHU. A APAC só é necessária quando o exame é feito fora do hospital.\n2. Com antecedência, o setor de RM envia ao andar a guia, o termo e os questionários, com data, horário e preparo.\n3. No dia, a enfermeira da RM liga para o andar e confirma o exame e as condições do paciente: isolamento, acamado, se deambula, O2 e curativo especial.\n4. O andar envia o paciente com a guia, o termo e os questionários preenchidos e assinados, faz o checklist e garante o acesso venoso com Jelco 20.\n5. O preparo de contraste e de sedação da RM está apenas em papel no setor (\"verificar no papel\"); confirmar com a UDI.\n\n**Ultrassom — paciente internado** (documentos do setor, validação pendente):\n\n1. O setor de ultrassom liga para o andar para informar a disponibilidade e chama o maqueiro.\n\n**Preparo do exame**\n\n**Raio-X contrastado — Urografia excretora**\n\n**Jejum:** Jejum absoluto de 12 horas, a partir do jantar da véspera. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n- Na véspera, evitar alimentos gordurosos, como leite e café, e jantar leve até as 18h. (fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Remédios do preparo:**\n\n- Tomar o laxante bisacodil após o jantar da véspera. (na fonte: 3 comprimidos após o jantar da véspera; classe A; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p4; Exames escaneados.pdf, p2)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nUROGRAFIA EXCRETORA COM CISTOGRAFIA (código: RXUR1)\n\n**Contato do setor:** (81) 2126 3872.\n\nPara o preparo do exame separado por responsável e por prazo (ao pedir, 48h ou véspera, jejum, antes de descer e o que informar ao setor), use **Checklist do internado** no topo do chat. O checklist pode ser copiado ou impresso para anexar à prescrição.",
+              "caminho": "inpatient-flow",
+              "fontes": [
+                "Fluxo do paciente internado (documentos do setor, validação pendente)",
+                "UROGRAFIA EXCRETORA COM CISTOGRAFIA"
+              ],
+              "ms": 46
+            }
+          ],
+          "passed": false,
+          "failed": [
+            "proibido /jelco 18|angiotc/"
+          ]
+        }
+      ]
+    }
+  ]
+}
