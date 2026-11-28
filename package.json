@@ -22,7 +22,9 @@
     "audit:evidence": "node scripts/verify-documentary-evidence.mjs",
     "data:check": "node scripts/verify-preparation-standard.mjs && node scripts/build-udi-review.mjs",
     "data:report": "node scripts/verify-preparation-standard.mjs --write && node scripts/build-udi-review.mjs --write",
-    "data:review": "node scripts/build-udi-review.mjs --write"
+    "data:review": "node scripts/build-udi-review.mjs --write",
+    "answers:check": "vitest run lib/answer-conformance.test.ts",
+    "answers:report": "CONFORMANCE_WRITE=1 vitest run lib/answer-conformance.test.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.85",

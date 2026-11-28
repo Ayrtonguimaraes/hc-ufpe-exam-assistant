@@ -2,12 +2,20 @@
 
 O objetivo é medir a qualidade das respostas sempre do mesmo jeito, para que qualquer pessoa do grupo repita a medição e compare versões.
 
-## Os dois conjuntos do repositório
+## Os três instrumentos do repositório
 
 | Conjunto | Onde | Como roda | Passa pelo modelo (Groq)? |
 |---|---|---|---|
 | 40 casos provisórios (GT-01 a GT-36 e DOC-01 a DOC-04) | `evaluation/cases.json` + `evaluation/rules.ts` | `pnpm eval:fallback` | **Não.** Mede só o caminho sem modelo |
 | 43 perguntas de desenvolvimento (H01 a H36 e X1 a X7) | `evaluation/dev-set/perguntas.json` | `node scripts/run-dev-set.mjs` | **Sim.** Chama a API como o site faz |
+| Conferência das respostas: os 814 exames do catálogo, mais enema e biópsia, nos 2 perfis | `lib/answer-conformance.ts` + `evaluation/conferencia-excecoes.json` | `npm run answers:check` (roda também no `npm test`) | **Não.** Usa o caminho do seletor e compara cada resposta com `data/orientacoes-preparo.json` |
+
+Sobre a conferência das respostas:
+- **O que confere:** se a resposta mostra os itens do exame; se o paciente nunca vê dose, esquema ou marca; se exame pediátrico mostra dose de adulto; se folhas divergentes e validação pendente são avisadas; e se o profissional vê a dose da folha.
+- **Como foi desenhada:** o que se espera vem só dos dados, sem usar o código que monta a resposta. Testes com respostas sabotadas provam que ela reprova quando falta um item indispensável, quando aparece dose ou marca ou quando há uma frase inventada.
+- **Achados conhecidos:** cada falha tem uma exceção com motivo e ação no arquivo de exceções. Uma exceção que deixa de acontecer também reprova.
+- **Relatório:** `docs/conferencia-respostas.md`, regenerado com `npm run answers:report`.
+- **O que não prova:** que o item é fiel à folha. Ela só detecta números divergentes entre o item e o trecho literal e prazos (`momento`) que não batem com o texto. Essa fidelidade depende da revisão da UDI. Ela também cobre só o caminho do seletor com "qual o preparo?"; o texto livre continua medido pelas 43 perguntas.
 
 Atenção:
 - **Não é prova:** as 43 perguntas já foram usadas para achar e corrigir defeitos. Elas mostram progresso, não uma medição independente.
