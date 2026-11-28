@@ -1,20 +1,4 @@
 {
   "nota": "Achados conhecidos da conferência das respostas (lib/answer-conformance.test.ts). Cada um tem motivo e ação. Exceção que deixa de acontecer reprova o teste: remova-a quando o achado for corrigido.",
-  "excecoes": [
-    {
-      "chave": "ENTTC|patient|dose-ao-paciente|\"1 caixa\"",
-      "motivo": "O texto da enterotomografia (fato tc-entero-additional, escrito em 16/11 no PR #24) diz ao paciente para trazer 1 caixa de macrogol. \"1 caixa\" é o que levar, não dose, mas a regra atual reprova qualquer quantidade. A linha também aparece sob o rótulo \"Jejum\". Decisão pendente do dono da política de medicamentos.",
-      "acao": "Decidir se a quantidade para levar pode aparecer; corrigir o texto e o rótulo (uma linha de dado, independe da migração da TC)."
-    },
-    {
-      "chave": "ENTTC|patient|marca-ao-paciente|\"muvinlax\"",
-      "motivo": "O mesmo texto, escrito em 16/11 no PR #24, cita a marca Muvinlax ao paciente (\"por exemplo, Muvinlax\"), contra a regra de não mostrar marca.",
-      "acao": "Decidir se a marca pode aparecer como exemplo; se não, tirar do texto."
-    },
-    {
-      "chave": "item|rx-enema-v1-cronograma-vespera|número(s) 21 fora do trecho da folha",
-      "motivo": "Na folha (raio-X contrastados, p7), o cronograma de água, chá e mingau vai das 7h às 20h; às 21h é o horário do bisacodil. O item diz \"das 7h às 21h\".",
-      "acao": "Revisar o texto do item com o grupo antes de mudar o dado."
-    }
-  ]
+  "excecoes": []
 }

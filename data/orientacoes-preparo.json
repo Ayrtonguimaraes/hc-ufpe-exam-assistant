@@ -556,7 +556,7 @@
         "grupo": "rx_enema_opaco_adulto"
       },
       "tipo": "dieta",
-      "texto": "Na véspera, seguir o cronograma de água, chá e mingau das 7h às 21h.",
+      "texto": "Na véspera, seguir o cronograma de água, chá e mingau das 7h às 20h.",
       "momento": {
         "inicio": "-P1D"
       },
@@ -1139,7 +1139,7 @@
         ]
       },
       "tipo": "medicamento",
-      "texto": "Enterotomografia: trazer uma caixa de macrogol (Muvinlax) para o preparo, além do jejum de 8 horas.",
+      "texto": "Enterotomografia: trazer uma caixa de macrogol para o preparo, além do jejum de 8 horas.",
       "medicamento": {
         "principioAtivo": "macrogol",
         "posologiaNaFonte": "trazer 1 caixa",

@@ -36,6 +36,10 @@ describe("a conferência pega erro (respostas sabotadas)", () => {
   it("com a dose da folha para o paciente, reprova", () => {
     expect(fails(good.replace("bisacodil", "bisacodil, 3 comprimidos,")).map(f => f.check)).toContain("dose-ao-paciente")
   })
+  it("quantidade para levar é aceita (D-002); quantidade para tomar reprova", () => {
+    expect(fails(good.replace("bisacodil após", "bisacodil; trazer 1 caixa após")).map(f => f.check)).not.toContain("dose-ao-paciente")
+    expect(fails(good.replace("bisacodil após", "bisacodil, tomar 2 envelopes, após")).map(f => f.check)).toContain("dose-ao-paciente")
+  })
   it("com a marca para o paciente, reprova", () => {
     expect(fails(good.replace("bisacodil", "bisacodil (Dulcolax)")).map(f => f.check)).toContain("marca-ao-paciente")
   })
