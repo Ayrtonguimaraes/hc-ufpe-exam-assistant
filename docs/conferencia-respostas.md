@@ -15,6 +15,8 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | conflito-sem-aviso | idem | item de folhas divergentes mostrado sem dizer que as folhas divergem |
 | sem-aviso-de-validacao-pendente | idem | resposta que não avisa que as orientações aguardam confirmação |
 | dose-da-folha-ausente-para-profissional | idem, perfil profissional, exames de adulto | remédio mostrado sem a dose como está na folha |
+| aviso-de-ausencia-indevido | idem | "preparo não cadastrado" num exame que tem itens, ou "jejum não cadastrado" num exame que tem jejum |
+| aviso-de-jejum-ausente | idem, tomografia | exame com itens, sem jejum documentado, que não avisa que o jejum não está cadastrado |
 
 **O que a conferência não prova.** Ela compara a resposta com o item, não o item com a folha. A fidelidade do item à folha depende da revisão da UDI; a seção "Coerência entre item e folha" pega só números divergentes. O caminho com o modelo de linguagem (texto livre) é medido à parte, pelo `npm run eval:dev`.
 
@@ -25,7 +27,7 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | Exames do catálogo conferidos | 814 |
 | Exames sem código no catálogo conferidos pela mensagem (enema opaco, biópsia pulmonar) | 2 |
 | Respostas conferidas (cada exame nos 2 perfis) | 1632 |
-| Exames que já respondem pelo formato único | 18 |
+| Exames que já respondem pelo formato único | 277 |
 | Falhas encontradas | 0 |
 | Falhas sem exceção registrada | 0 |
 
@@ -47,6 +49,8 @@ As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o mo
 | rx_uretrocistografia_crianca | 1 | 0 |
 | rx_urografia_excretora | 2 | 0 |
 | tc_biopsia_pulmonar | 1 | 0 |
+| tc_contraste | 148 | 0 |
+| tc_simples | 111 | 0 |
 | us_abdômen | 2 | 0 |
 | us_doppler_arterias_renais | 1 | 0 |
 
@@ -63,7 +67,6 @@ Estes exames têm itens no formato único, mas o chat ainda responde pelo caminh
 | densitometria_ossea | 4 | densitometria-calcio (paciente, profissional) | 0 |
 | mamografia | 5 | mamo-sem-medicacao-topica (paciente, profissional) | 4 |
 | rm_contraste | 93 | rm-contraste-dexclorfeniramina (paciente, profissional) | 2 |
-| tc_contraste | 148 | tc-entero-jejum (paciente, profissional); tc-entero-macrogol (paciente, profissional) | 10 |
 | us_pelvica_vias_urinarias | 3 | us-bexiga-cheia-doc (paciente, profissional) | 2 |
 
 ## Coerência entre item e folha

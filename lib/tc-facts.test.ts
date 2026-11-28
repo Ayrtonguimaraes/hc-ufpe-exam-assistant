@@ -17,7 +17,7 @@ it("abdômen sem sedação: jejum de 4 horas, sem o de 8", async () => {
   const b = await ask(by("TCASS"))
   expect(b.reply).toMatch(/Jejum de 4 horas/)
   expect(b.reply).not.toMatch(/8 horas/)
-  expect(b.sources[0].evidence?.map((f) => f.factId)).toContain("tc-abdomen-fasting")
+  expect(b.sources[0].evidence?.map((f) => f.factId)).toContain("tc-abdome-jejum")
 })
 
 it("sedação sem abdômen: jejum de 8 horas", async () => {

@@ -44,7 +44,21 @@ export function validateItems({ standard, fontes, exams, preparations, conflicts
     if (!text(item.texto)) fail(`Texto ausente: ${where}`)
     if (!Array.isArray(item.publico) || !item.publico.length || item.publico.some(p => !enums.publico.includes(p))) fail(`Público inválido: ${where}`)
     if (typeof item.indispensavel !== 'boolean') fail(`"indispensavel" deve ser booleano: ${where}`)
-    const { exames, grupo } = item.aplicaA ?? {}
+    const { exames, grupo, regra } = item.aplicaA ?? {}
+    // A name rule (e.g. "com contraste" in the CT names) must produce exactly the listed exams in the current catalog.
+    if (regra) {
+      const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      const expected = exams.filter(e => e.modalidade === regra.modalidade && regra.nomeTodos.every(t => norm(e.nome).includes(t)) && !(regra.nomeNenhum ?? []).some(t => norm(e.nome).includes(t))).map(e => e.sigla).sort()
+      const listed = [...new Set(exames ?? [])].sort()
+      if (JSON.stringify(expected) !== JSON.stringify(listed)) fail(`aplicaA.exames de ${where} não corresponde à regra: lista ${listed.length}, regra ${expected.length}`)
+    }
+    if (item.textoProfissional !== undefined && !text(item.textoProfissional)) fail(`textoProfissional vazio: ${where}`)
+    for (const other of item.substitui ?? []) {
+      const target = itens.find(i => i.id === other)
+      if (!target) fail(`substitui aponta para item inexistente: ${where}/${other}`)
+      const covered = new Set(target.aplicaA.exames ?? [])
+      if (!(exames ?? []).every(s => covered.has(s))) fail(`substitui ${other}, mas vale para exames que ${other} não cobre: ${where}`)
+    }
     if (!exames?.length && !grupo && !text(item.semExameNoCatalogo)) fail(`Item sem exame, grupo ou justificativa: ${where}`)
     for (const sigla of exames ?? []) if (!siglas.has(sigla)) fail(`Sigla inexistente no catálogo: ${where}/${sigla}`)
     if (grupo && !preparations[grupo]) fail(`Grupo de preparo inexistente: ${where}/${grupo}`)
@@ -64,6 +78,7 @@ export function validateItems({ standard, fontes, exams, preparations, conflicts
       if (!Object.keys(enums.classeMedicamento).includes(m.classe)) fail(`Classe de medicamento inválida: ${where}`)
       if (typeof m.exigeReceita !== 'boolean') fail(`"exigeReceita" deve ser booleano: ${where}`)
       if (m.classe === 'A' && !item.indispensavel) fail(`Classe A deve ser indispensável: ${where}`)
+      if (m.quemOrienta !== undefined && !['medico', 'setor'].includes(m.quemOrienta)) fail(`quemOrienta deve ser "medico" ou "setor": ${where}`)
     }
   }
   return itens

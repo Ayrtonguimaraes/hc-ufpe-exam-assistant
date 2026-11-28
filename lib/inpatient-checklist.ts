@@ -5,7 +5,7 @@ import registry from "@/data/documentary-evidence.json"
 import { factsForExam } from "./documentary-evidence"
 import { normalize } from "./search"
 import { prettifyExamName } from "./exam-options"
-import { daysBefore, fastingHours, standardItemsFor, standardSource, type StandardItem } from "./standard-preparation"
+import { daysBefore, fastingHours, standardItem, standardItemsFor, standardSource, type StandardItem } from "./standard-preparation"
 import type { Exame, PreparosFile } from "./types"
 
 const exames = examesData as Exame[]
@@ -122,14 +122,27 @@ function startDay(days: number | undefined, examAt?: Date): string {
 }
 
 /** Items that depend on a patient condition only apply when the professional marked it. */
+/**
+ * How each `condicao` of the standardized data enters the checklist. A value missing here is not shown
+ * (a test fails when the data uses one), so a new condition can never appear in every checklist by accident.
+ */
+export const CHECKLIST_CONDITIONS: Record<string, (c: PatientConditions, child: boolean) => boolean> = {
+  crianca: (_, child) => child,
+  crianca_a_partir_de_7_anos: (_, child) => child,
+  diabetico: c => !!c.diabetico,
+  diabetico_em_uso_de_metformina: c => !!c.diabetico,
+  historico_de_alergia: c => !!c.alergiaContraste,
+  hemodialise: c => !!c.hemodialise,
+  // The text itself carries the condition ("se tiver prisão de ventre", "paciente hipertenso não deve suspender").
+  constipacao: () => true,
+  hipertenso: () => true,
+  // Seafood or topical iodine allergy is not a checklist condition: the item answers a patient question in the chat.
+  alergia_frutos_do_mar_ou_iodo_topico: () => false,
+}
+
 function conditionApplies(item: StandardItem, c: PatientConditions, child: boolean): boolean {
-  const cond = item.condicao ?? ""
-  if (!cond) return true
-  if (cond.includes("crianca")) return child
-  if (cond.startsWith("diabetic")) return !!c.diabetico
-  if (cond === "historico_de_alergia") return !!c.alergiaContraste
-  if (cond === "hemodialise") return !!c.hemodialise
-  return true
+  if (!item.condicao) return true
+  return CHECKLIST_CONDITIONS[item.condicao]?.(c, child) ?? false
 }
 
 const CONFLICT_PREFIX = "Folhas divergentes (decisão da UDI pendente): "
@@ -298,7 +311,9 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
       : { text: "Paciente diabético em exame com contraste: ajustar a metformina conforme o protocolo. O prazo de suspensão não está cadastrado para este exame; confirmar com a UDI.", source: CATALOG_GAP, highlight: true })
   }
   if (conditions.alergiaContraste && attrs.contrast) {
-    const f = isCT ? factText("tc-contrast-allergy") : null
+    // The documented contraindication applies to any contrast CT the checklist is asked for, as it did with the old fact.
+    const allergyItem = isCT ? standardItem("tc-contraste-reacao-previa") : undefined
+    const f = allergyItem ? { text: allergyItem.textoProfissional ?? allergyItem.texto, source: standardSource(allergyItem) } : null
     if (f) alerts.push({ ...f, highlight: true })
     aoPedir.push({ text: "Alergia prévia a contraste: avaliar com o radiologista a necessidade de antialérgico antes de manter o exame.", source: f?.source ?? CATALOG_GAP, highlight: true })
   }

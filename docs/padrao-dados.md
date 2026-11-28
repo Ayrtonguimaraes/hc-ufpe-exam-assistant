@@ -22,14 +22,16 @@ A lista `docs/medicamentos-preparo.md` é gerada pelo comando `npm run data:repo
 
 | Campo | Significado |
 |---|---|
-| `aplicaA` | `exames` (siglas AGHU) ou `grupo` (grupo de preparo). Exame que não está no catálogo usa `semExameNoCatalogo` |
+| `aplicaA` | `exames` (siglas AGHU) ou `grupo` (grupo de preparo). Exame que não está no catálogo usa `semExameNoCatalogo`. Quando a lista vem de uma regra por nome (por exemplo, "com contraste" no nome das tomografias), a regra fica em `aplicaA.regra` (`modalidade`, `nomeTodos`, `nomeNenhum`) e o verificador exige que ela produza exatamente a lista `exames` |
 | `tipo` | jejum, dieta, medicamento, suspensão de medicamento, bexiga, restrição, exame prévio, levar, chegada, agendamento ou outro |
 | `texto` | A orientação em linguagem simples, fiel à fonte |
+| `textoProfissional` | Opcional: redação para o perfil profissional quando o `texto` fala com o paciente ("se isso aconteceu com você") |
+| `substitui` | Opcional: ids de itens que este substitui nos exames em que vale. Exemplo: o aviso de que o documento traz dois jejuns para tomografia de abdome com sedação substitui os itens de 4 e de 8 horas |
 | `momento` | Prazo relativo ao exame em ISO 8601 (`-P1D` = véspera; `PT12H` = 12 horas) |
 | `condicao` | Quando a orientação só vale para alguns pacientes (diabético, criança, constipação etc.) |
 | `publico` | Para quem é: paciente, médico solicitante, enfermagem do andar ou setor |
 | `indispensavel` | Se o exame pode ser suspenso ou perder qualidade sem a orientação |
-| `medicamento` | Princípio ativo (nome comercial só como complemento), posologia como está na fonte, classe e se exige receita |
+| `medicamento` | Princípio ativo (nome comercial só como complemento), posologia como está na fonte, classe, se exige receita e, opcionalmente, `quemOrienta: "setor"` quando o setor orienta o uso do que o paciente leva (macrogol da enterotomografia) |
 | `fonte` | `id` no registro de fontes, `local` (página ou parágrafo) e `trecho` literal |
 | `estado` | documental com validação UDI pendente; conflito pendente; sem fonte documental; ou validado pela UDI |
 | `conflito` | Id em `data/conflitos.json` quando há folhas que se contradizem. O dado guarda as duas versões e não escolhe |
@@ -55,5 +57,5 @@ Converter para FHIR no futuro exige mapear os campos. Os nomes dos elementos FHI
 ## Estado atual (piloto)
 
 - **Cobertura:** medicamentos de todos os exames e as folhas escaneadas recebidas em 09/11, incluindo raio-X contrastado, ultrassom abdominal e biópsia pulmonar.
-- **Chat:** já lê `orientacoes-preparo.json` para os grupos migrados e para folhas de exames que não possuem código no catálogo. Os demais grupos continuam em `preparos.json` e `documentary-evidence.json` durante a migração.
+- **Chat:** já lê `orientacoes-preparo.json` no raio-X contrastado, no ultrassom de abdome e Doppler renal, na tomografia (com e sem contraste, desde 28/11/2026) e nas folhas de exames sem código no catálogo. Ressonância, mamografia, densitometria e ultrassom pélvico continuam em `preparos.json` e `documentary-evidence.json` durante a migração. O fato `tc-contrast-allergy` continua em `documentary-evidence.json` porque dispara o aviso quando a pessoa conta a alergia; um teste exige que o texto dele seja igual ao do item `tc-contraste-reacao-previa`.
 - **Validação:** nenhum item está validado pela UDI.

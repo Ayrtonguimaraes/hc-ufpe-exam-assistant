@@ -6,8 +6,8 @@ import type { EvidenceReference, Exame, Profile } from "./types"
 
 /**
  * Preparation groups whose chat answer comes from data/orientacoes-preparo.json (the single standardized source):
- * the contrast X-ray sheets and the ultrasound exams with medication or scanned sheets. CT and MRI still use the
- * documentary facts, because their allergy and contrast rules live there.
+ * the contrast X-ray sheets, the ultrasound exams with medication or scanned sheets, and tomography. MRI still uses
+ * the documentary facts.
  */
 export const STANDARD_GROUPS = new Set([
   "rx_urografia_excretora",
@@ -18,6 +18,8 @@ export const STANDARD_GROUPS = new Set([
   "rx_transito_intestinal",
   "us_abdômen",
   "us_doppler_arterias_renais",
+  "tc_contraste",
+  "tc_simples",
 ])
 
 const sources = (sourcesData as { sources: Record<string, { title: string; sha256: string | null }> }).sources
@@ -39,6 +41,8 @@ function drugLine(i: StandardItem, profile: Profile, child: boolean): string {
     const dose = child && !i.condicao?.includes("crianca") ? "dose para criança não documentada (a da folha é de adulto)" : `na fonte: ${m.posologiaNaFonte}`
     return `${i.texto} (${dose}; classe ${m.classe}${m.exigeReceita ? ", exige receita" : ""}; fonte: ${cite(i)})`
   }
+  // The sector explains how to use what the patient brings (e.g. the enterography macrogol, docs/decisoes.md D-002).
+  if (m.quemOrienta === "setor") return i.texto
   const who = m.exigeReceita
     ? "Esse remédio precisa de receita do médico que pediu o exame; se ainda não tem, fale com ele antes."
     : "Combine com o médico que pediu o exame antes de usar."
@@ -66,14 +70,18 @@ export function preparationDrugLines(exams: Exame[], profile: Profile, childHint
 
 const line = (i: StandardItem, profile: Profile) => {
   const conflict = i.estado === "conflito-pendente"
-  if (profile === "professional") return `${conflict ? "[folhas divergentes] " : ""}${i.texto}${i.ressalva ? ` (${i.ressalva})` : ""} (fonte: ${cite(i)})`
+  if (profile === "professional") return `${conflict ? "[folhas divergentes] " : ""}${i.textoProfissional ?? i.texto}${i.ressalva ? ` (${i.ressalva})` : ""} (fonte: ${cite(i)})`
   return conflict ? `Segundo uma folha do hospital ainda a confirmar com o setor: ${i.texto.charAt(0).toLowerCase()}${i.texto.slice(1)}` : i.texto
 }
 
 /** The preparation part of the answer, built from the standardized items. Returns null when the exam is not in a migrated group. */
+/** Tomography sheets give fasting only for some exams: say when it is not registered instead of staying silent. */
+export const FASTING_NOT_REGISTERED = "**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor."
+
 export function standardPreparation(exam: Exame, profile: Profile, asked: string): { lines: string[]; evidence: EvidenceReference[]; conflict: boolean } | null {
   let items = answerItems(exam)
   if (!items.length) return null
+  const fastingMissing = exam.modalidade === "tomografia_computadorizada" && !items.some(i => i.tipo === "jejum")
   if (/jeju/.test(asked) && !/preparo/.test(asked)) items = items.filter(i => i.tipo === "jejum")
   else if (/bexiga/.test(asked) && !/preparo/.test(asked)) items = items.filter(i => i.tipo === "bexiga")
   const child = isChild(exam)
@@ -86,6 +94,7 @@ export function standardPreparation(exam: Exame, profile: Profile, asked: string
   } else {
     for (const i of fasting) lines.push(`**Jejum:** ${line(i, profile)}`)
   }
+  if (fastingMissing && !(/bexiga/.test(asked) && !/preparo/.test(asked))) lines.push(FASTING_NOT_REGISTERED)
 
   // One line per kind of instruction: the bladder appears in the general document and in the scanned sheet.
   const seen = new Set<string>()

@@ -22,7 +22,7 @@ O assistente de preparo de exames do HC-UFPE usa as folhas e documentos da UDI l
 
 - **O que a fonte diz:** "Enterotomografia: Jejum de 08h + preparo (trazer 01 caixa de muvinlax OU macrogol)"
 - **Fonte:** Orientações exames - Tomografia - Ressonancia.docx, P97; ORIENTACÕES PARA TOMOGRAFIA HC -UFPE.pdf, p1
-- **Como o assistente registra:** Enterotomografia: trazer uma caixa de macrogol para o preparo, além do jejum de 8 horas.
+- **Como o assistente registra:** O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar.
 - **Classificação proposta:** classe A (indispensável para o exame); indispensável; não exige receita
 - **Situação:** documental, aguardando validação
 - **Revisão da UDI:** ( ) correto  ( ) corrigir: ________________________________________
@@ -243,3 +243,4 @@ Há duas folhas para adulto: uma com simeticona, cronograma completo e restriç�
 3. **Uretrocistografia pediátrica.** A folha não distingue idade. Qual é o preparo para criança?
 4. **RM com contraste e densitometria.** Onde estão as folhas vigentes? Os documentos dizem "verificar no papel".
 5. **Enema opaco e biópsia pulmonar guiada por TC.** Quais são as siglas no AGHU?
+6. **Jejum da TC de abdome com sedação.** O documento de TC/RM traz jejum de 4 horas para abdome (P95) e de 8 horas para exames com sedação (P99). Qual vale para TC de abdome com sedação?

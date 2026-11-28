@@ -4,6 +4,7 @@ import { normalize } from './search'
 import { arrivalInstruction } from './preparation-policy'
 import { REGION_TERMS } from './request-policy'
 import { answerItems, standardPreparation } from './standard-answer'
+import { standardItemsFor } from './standard-preparation'
 import { restrictionsForExams } from './service-restrictions'
 import type { Exame, PreparosFile, Profile, Source } from './types'
 
@@ -42,8 +43,8 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   const inpatient = profile === 'professional' ? inpatientBlock(matched) : ''
   const withInpatient = (text: string) => inpatient ? `${text}\n\n${inpatient}` : text
   const ps = matched.map(e => data.preparos[e.preparo_id])
-  // An exam is pending only if its group has no registered content AND no documentary fact applies to it.
-  const pending = ps.every((p, i) => p?.status === 'pendente' && !factsForExam(matched[i], p).length)
+  // An exam is pending only if its group has no registered content, no documentary fact and no standardized item applies to it.
+  const pending = ps.every((p, i) => p?.status === 'pendente' && !factsForExam(matched[i], p).length && !answerItems(matched[i]).length)
   const sedationUnknown = !/com sedacao|sem sedacao/.test(q) && matched.some(e => /com sedacao/.test(normalize(e.nome)))
   const contrastUnknown = !/com contraste|sem contraste/.test(q) && matched.some(e => /com contraste/.test(normalize(e.nome))) && matched.some(e => /sem contraste/.test(normalize(e.nome)))
   const options = [...new Set(matched.map(e => e.nome_usual))].map(name => `- ${name}`).join('\n')
@@ -58,7 +59,9 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   const factSets = matched.map((exam, i) => factsForExam(exam, ps[i]))
   // Several exams of the same migrated group with the same items (e.g. the two urography codes) share one answer.
   const sameItems = answerItems(matched[0]).length > 0 && matched.every(e => e.preparo_id === matched[0].preparo_id && JSON.stringify(answerItems(e).map(i => i.id)) === JSON.stringify(answerItems(matched[0]).map(i => i.id)))
-  if (!sameItems && new Set(factSets.map(fs => fs.map(f => f.factId).sort().join(','))).size > 1) return regionMissing ? askRegion : {reply:'Encontrei variantes com informações diferentes. Qual delas consta no pedido?\n\n' + options + '\n\n' + contact,sources}
+  // Variants differ when their documentary facts or their standardized items differ.
+  const contentKey = (i: number) => [...factSets[i].map(f => f.factId), ...answerItems(matched[i]).map(it => it.id)].sort().join(',')
+  if (!sameItems && new Set(matched.map((_, i) => contentKey(i))).size > 1) return regionMissing ? askRegion : {reply:'Encontrei variantes com informações diferentes. Qual delas consta no pedido?\n\n' + options + '\n\n' + contact,sources}
   const p = ps[0]
   if (!p) return null
   const specificQuestion = /jeju|bexiga|antecedencia|quanto tempo.*cheg|com quanto tempo/.test(asked) && !/qual.*preparo|como.*prepar/.test(asked)
@@ -75,12 +78,15 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   if (standard) {
     for (const source of sources) { source.evidence = standard.evidence; source.evidenceStatus = 'documentary-only' }
     const arrival = arrivalInstruction([p.orientacoes])
+    // Medicines that depend on the patient (e.g. metformin, antiallergic) stay out of the general answer: say they exist.
+    const shownIds = new Set(answerItems(matched[0]).map(i => i.id))
+    const conditionalDrugs = standardItemsFor(matched[0]).some(i => i.medicamento && !shownIds.has(i.id))
     const out = [
       profile === 'patient' ? `Olá! Para **${(matched.length === 1 ? matched[0].nome_usual : p.titulo).toLowerCase()}**, estas são as orientações dos documentos do hospital:` : `**${p.titulo}**`,
       ...standard.lines,
       profile === 'patient'
-        ? `**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo${standard.conflict ? '; há folhas com orientações diferentes' : ''}. Confirme com o setor antes do exame.`
-        : `**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente${standard.conflict ? '; há folhas divergentes' : ''}. A dose e a classe são as da folha e da classificação proposta pela equipe.`,
+        ? `**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo${standard.conflict ? '; há folhas com orientações diferentes' : ''}. Confirme com o setor antes do exame${conditionalDrugs ? ', inclusive sobre medicamentos, se houver' : ''}.`
+        : `**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente${standard.conflict ? '; há folhas divergentes' : ''}. A dose e a classe são as da folha e da classificação proposta pela equipe.${conditionalDrugs ? ' Há orientações sobre medicamentos que dependem de condições do paciente: veja o **Checklist do internado**.' : ''}`,
     ]
     if (profile === 'professional') out.push(matched.map(e => `${e.nome} (código: ${e.sigla})`).join('\n'))
     if (profile === 'patient' && !specificQuestion) out.push('**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver', `**Quando chegar:** ${arrival}`)
