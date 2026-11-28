@@ -82,13 +82,13 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
     const shownIds = new Set(answerItems(matched[0]).map(i => i.id))
     const conditionalDrugs = standardItemsFor(matched[0]).some(i => i.medicamento && !shownIds.has(i.id))
     // Items kept from the inherited registry have no hospital sheet behind them: say so, as the old answer did.
-    const inherited = answerItems(matched[0]).some(i => i.estado === 'sem-fonte-documental')
+    const inherited = standard.inherited
     const out = [
-      profile === 'patient' ? `Olá! Para **${(matched.length === 1 ? matched[0].nome_usual : p.titulo).toLowerCase()}**, estas são as orientações dos documentos do hospital:` : `**${p.titulo}**`,
+      profile === 'patient' ? `Olá! Para **${(matched.length === 1 ? matched[0].nome_usual : p.titulo).toLowerCase()}**, estas são as ${inherited === 'all' ? 'informações cadastradas' : 'orientações dos documentos do hospital'}:` : `**${p.titulo}**`,
       ...standard.lines,
       profile === 'patient'
-        ? `**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo${standard.conflict ? '; há folhas com orientações diferentes' : ''}. Confirme com o setor antes do exame${conditionalDrugs ? ', inclusive sobre medicamentos, se houver' : ''}.${inherited ? ' Parte delas vem do cadastro herdado do projeto, sem folha do hospital localizada.' : ''}`
-        : `**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente${standard.conflict ? '; há folhas divergentes' : ''}. A dose e a classe são as da folha e da classificação proposta pela equipe.${conditionalDrugs ? ' Há orientações sobre medicamentos que dependem de condições do paciente: veja o **Checklist do internado**.' : ''}${inherited ? ' Os itens com fonte "cadastro de preparos herdado" não têm folha do hospital localizada.' : ''}`,
+        ? `**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo${standard.conflict ? '; há folhas com orientações diferentes' : ''}. Confirme com o setor antes do exame${conditionalDrugs ? ', inclusive sobre medicamentos, se houver' : ''}.${inherited === 'some' ? ' Parte delas vem do cadastro herdado do projeto, sem folha do hospital localizada.' : inherited === 'all' ? ' Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.' : ''}`
+        : `**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente${standard.conflict ? '; há folhas divergentes' : ''}. A dose e a classe são as da folha e da classificação proposta pela equipe.${conditionalDrugs ? ' Há orientações sobre medicamentos que dependem de condições do paciente: veja o **Checklist do internado**.' : ''}${inherited !== 'none' ? ' Os itens com fonte "cadastro de preparos herdado" não têm folha do hospital localizada.' : ''}`,
     ]
     if (profile === 'professional') out.push(matched.map(e => `${e.nome} (código: ${e.sigla})`).join('\n'))
     if (profile === 'patient' && !specificQuestion) out.push('**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver', `**Quando chegar:** ${arrival}`)

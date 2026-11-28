@@ -84,7 +84,7 @@ const line = (i: StandardItem, profile: Profile) => {
 export const FASTING_NOT_REGISTERED = "**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor."
 export const BLADDER_NOT_REGISTERED = "Não tenho uma orientação específica sobre bexiga cadastrada para este exame. Isso não permite concluir que esse cuidado seja dispensado. Confirme com o setor."
 
-export function standardPreparation(exam: Exame, profile: Profile, asked: string): { lines: string[]; evidence: EvidenceReference[]; conflict: boolean } | null {
+export function standardPreparation(exam: Exame, profile: Profile, asked: string): { lines: string[]; evidence: EvidenceReference[]; conflict: boolean; inherited: "none" | "some" | "all" } | null {
   let items = answerItems(exam)
   if (!items.length) return null
   const fastingMissing = exam.modalidade === "tomografia_computadorizada" && !items.some(i => i.tipo === "jejum")
@@ -135,7 +135,10 @@ export function standardPreparation(exam: Exame, profile: Profile, asked: string
   // A question only about fasting or bladder, for an exam whose sheets say nothing about it: say so instead of an empty answer.
   if (!lines.length && /jeju/.test(asked)) lines.push(FASTING_NOT_REGISTERED)
   if (!lines.length && /bexiga/.test(asked)) lines.push(BLADDER_NOT_REGISTERED)
-  return { lines, evidence, conflict: items.some(i => i.estado === "conflito-pendente") }
+  // How much of what is shown comes from the inherited registry, without a hospital sheet (docs/decisoes.md, D-005).
+  const unsourced = items.filter(i => i.estado === "sem-fonte-documental").length
+  const inherited = !unsourced ? "none" : unsourced === items.length ? "all" : "some"
+  return { lines, evidence, conflict: items.some(i => i.estado === "conflito-pendente"), inherited }
 }
 
 const allItems = (standardData as unknown as { itens: StandardItem[] }).itens
