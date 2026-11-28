@@ -243,3 +243,4 @@ Há duas folhas para adulto: uma com simeticona, cronograma completo e restriç�
 3. **Uretrocistografia pediátrica.** A folha não distingue idade. Qual é o preparo para criança?
 4. **RM com contraste e densitometria.** Onde estão as folhas vigentes? Os documentos dizem "verificar no papel".
 5. **Enema opaco e biópsia pulmonar guiada por TC.** Quais são as siglas no AGHU?
+6. **Jejum da TC de abdome com sedação.** O documento de TC/RM traz jejum de 4 horas para abdome (P95) e de 8 horas para exames com sedação (P99). Qual vale para TC de abdome com sedação?

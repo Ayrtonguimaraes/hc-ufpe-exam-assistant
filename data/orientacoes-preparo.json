@@ -1579,8 +1579,7 @@
         "local": "P95",
         "trecho": "Tomografia de abdômen: Jejum de 04 horas;"
       },
-      "estado": "documental-pendente-udi",
-      "ressalva": "O documento cita \"tomografia de abdômen\"; angiotomografias ficam de fora porque ele não as cita."
+      "estado": "documental-pendente-udi"
     },
     {
       "id": "tc-sedacao-jejum",

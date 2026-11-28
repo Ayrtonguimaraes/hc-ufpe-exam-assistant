@@ -122,16 +122,27 @@ function startDay(days: number | undefined, examAt?: Date): string {
 }
 
 /** Items that depend on a patient condition only apply when the professional marked it. */
-function conditionApplies(item: StandardItem, c: PatientConditions, child: boolean): boolean {
-  const cond = item.condicao ?? ""
-  if (!cond) return true
-  if (cond.includes("crianca")) return child
-  if (cond.startsWith("diabetic")) return !!c.diabetico
-  if (cond === "historico_de_alergia") return !!c.alergiaContraste
-  if (cond === "hemodialise") return !!c.hemodialise
+/**
+ * How each `condicao` of the standardized data enters the checklist. A value missing here is not shown
+ * (a test fails when the data uses one), so a new condition can never appear in every checklist by accident.
+ */
+export const CHECKLIST_CONDITIONS: Record<string, (c: PatientConditions, child: boolean) => boolean> = {
+  crianca: (_, child) => child,
+  crianca_a_partir_de_7_anos: (_, child) => child,
+  diabetico: c => !!c.diabetico,
+  diabetico_em_uso_de_metformina: c => !!c.diabetico,
+  historico_de_alergia: c => !!c.alergiaContraste,
+  hemodialise: c => !!c.hemodialise,
+  // The text itself carries the condition ("se tiver prisão de ventre", "paciente hipertenso não deve suspender").
+  constipacao: () => true,
+  hipertenso: () => true,
   // Seafood or topical iodine allergy is not a checklist condition: the item answers a patient question in the chat.
-  if (cond.startsWith("alergia_frutos_do_mar")) return false
-  return true
+  alergia_frutos_do_mar_ou_iodo_topico: () => false,
+}
+
+function conditionApplies(item: StandardItem, c: PatientConditions, child: boolean): boolean {
+  if (!item.condicao) return true
+  return CHECKLIST_CONDITIONS[item.condicao]?.(c, child) ?? false
 }
 
 const CONFLICT_PREFIX = "Folhas divergentes (decisão da UDI pendente): "

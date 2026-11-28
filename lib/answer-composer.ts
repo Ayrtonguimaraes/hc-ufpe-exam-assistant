@@ -78,14 +78,15 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   if (standard) {
     for (const source of sources) { source.evidence = standard.evidence; source.evidenceStatus = 'documentary-only' }
     const arrival = arrivalInstruction([p.orientacoes])
-    // Medicines that depend on the patient (metformin, antiallergic) stay out of the general answer: say they may exist.
-    const conditionalDrugs = standardItemsFor(matched[0]).some(i => i.medicamento && i.condicao)
+    // Medicines that depend on the patient (e.g. metformin, antiallergic) stay out of the general answer: say they exist.
+    const shownIds = new Set(answerItems(matched[0]).map(i => i.id))
+    const conditionalDrugs = standardItemsFor(matched[0]).some(i => i.medicamento && !shownIds.has(i.id))
     const out = [
       profile === 'patient' ? `Olá! Para **${(matched.length === 1 ? matched[0].nome_usual : p.titulo).toLowerCase()}**, estas são as orientações dos documentos do hospital:` : `**${p.titulo}**`,
       ...standard.lines,
       profile === 'patient'
         ? `**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo${standard.conflict ? '; há folhas com orientações diferentes' : ''}. Confirme com o setor antes do exame${conditionalDrugs ? ', inclusive sobre medicamentos, se houver' : ''}.`
-        : `**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente${standard.conflict ? '; há folhas divergentes' : ''}. A dose e a classe são as da folha e da classificação proposta pela equipe.${conditionalDrugs ? ' Há orientações que dependem de condições do paciente (por exemplo, diabetes ou alergia a contraste): veja o **Checklist do internado**.' : ''}`,
+        : `**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente${standard.conflict ? '; há folhas divergentes' : ''}. A dose e a classe são as da folha e da classificação proposta pela equipe.${conditionalDrugs ? ' Há orientações sobre medicamentos que dependem de condições do paciente: veja o **Checklist do internado**.' : ''}`,
     ]
     if (profile === 'professional') out.push(matched.map(e => `${e.nome} (código: ${e.sigla})`).join('\n'))
     if (profile === 'patient' && !specificQuestion) out.push('**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver', `**Quando chegar:** ${arrival}`)
