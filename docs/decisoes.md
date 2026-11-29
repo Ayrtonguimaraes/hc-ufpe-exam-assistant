@@ -102,4 +102,10 @@ Nos dois casos o chat respondia "não localizei", embora a busca no catálogo, s
 
 **Escolha:** a segunda, mais a correção de "(CONTRASTADO)" na busca, porque é um defeito real dela. "Encontrar" usa as respostas de "não localizei" do próprio montador e a busca do catálogo com o contexto da conversa.
 
-**Resultado:** no retrato dos 814 exames pelo seletor, `main` × branch, tudo idêntico. Há testes com as leituras reais do site em 29/11.
+**Sem o modelo:** quando o modelo não responde (limite de uso ou erro), "tomografia com sedação" sem região caía em "não localizei". Agora pergunta a região, como o caminho com o modelo. Foi a falha passageira da H03.
+
+**Resultado:**
+- **Seletor:** no retrato dos 814 exames, `main` × branch, tudo idêntico.
+- **Testes:** usam as leituras reais do site em 29/11.
+- **Modelo real, 47 perguntas (`19-49-local`):** 46/47. A H03 caiu uma vez no caminho sem modelo, e foi o que motivou o ajuste acima.
+- **Depois do ajuste (`19-51-local-parcial`):** H01, H03, H05, X7 e X10 em 3/3.

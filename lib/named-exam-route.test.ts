@@ -91,3 +91,10 @@ it("'com contraste' encontra os exames de raio-X escritos como (CONTRASTADO)", a
   const exams = (await import("@/data/exames.json")).default as never
   expect(searchExames("raio-x uretrocistografia pediátrica com contraste qual o preparo", exams).map((e: { sigla: string }) => e.sigla)).toEqual(["RXURP"])
 })
+
+it("sem o modelo, tomografia com sedação sem região pergunta a região em vez de 'não localizei'", async () => {
+  delete process.env.GROQ_API_KEY
+  const data = await (await ask("minha filha vai fazer tomografia com sedação, quanto tempo de jejum?")).json()
+  expect(data.reply).toMatch(/preciso saber a região do corpo/)
+  expect(data.reply).not.toMatch(/Não localizei/)
+})
