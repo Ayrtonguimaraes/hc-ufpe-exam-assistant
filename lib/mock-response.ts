@@ -189,6 +189,11 @@ function inpatientReply(message: string, history: ChatMessage[], matched: Exame[
   return { reply: [intro, ...flows, tail].join("\n\n"), sources }
 }
 
+/** The catalog found no exam for the question (the two "not found" answers above). */
+export function isExamNotFoundReply(reply: string): boolean {
+  return /Não consegui identificar o exame na sua solicitação|Não localizei um exame compatível com o nome e os atributos informados/.test(reply)
+}
+
 /** Keep the conversational tone independent of factual response construction. */
 export function generateMockResponse(message: string, profile: Profile, history: ChatMessage[] = [], forced?: Exame[]) {
   const result = buildResponse(message, profile, history, forced)

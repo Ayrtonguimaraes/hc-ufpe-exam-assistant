@@ -85,3 +85,21 @@ Antes de mudar, gravamos as respostas e os checklists dos 259 exames de TC: 2 pe
 | Fato `us-full-abdomen-bladder` | Removido de `documentary-evidence.json` | Os dois grupos que o usavam (US de abdome e pélvico) já respondem pelo item `us-bexiga-cheia-doc` |
 
 **Resultado medido:** no retrato dos 814 exames (`main` × branch), só mudaram os três grupos e, na uretrocistografia, a resposta à pergunta só de jejum, que antes saía vazia. No checklist da densitometria entraram as restrições de 48h (contraste) e 24h (medicina nuclear), com as datas.
+
+## D-006 · Quando o modelo perde o exame, o catálogo responde (29/11/2026)
+
+**Contexto:** depois do PR #30, o site publicado passou em 44 das 47 perguntas, e nenhuma das 3 falhas tem relação com o PR. As interpretações do modelo mudaram de um dia para o outro:
+- "tomografia de abdome precisa de jejum?" foi lida como "abdome total", nome que nenhuma tomografia tem;
+- na resposta "pediátrica" à pergunta de esclarecimento, a leitura "uretrocistografia pediátrica, com contraste" estava certa, mas a busca exige "com contraste" no nome, e o catálogo escreve "(CONTRASTADO)".
+
+Nos dois casos o chat respondia "não localizei", embora a busca no catálogo, sem o modelo, encontrasse o exame. A terceira falha (H03) foi passageira: nas 3 repetições, passou.
+
+| Opção | A favor | Contra |
+|---|---|---|
+| Ajustar o prompt do modelo | Ataca a leitura | Não controla a próxima mudança do modelo; seria um remendo por caso |
+| **Se a leitura do modelo não encontra exame e o catálogo encontra, o catálogo responde** | Regra geral, como a de 15/11 para nomes técnicos; o modelo nunca deixa a resposta pior do que sem ele | Ignora a leitura do modelo nesses casos, mas ela já não levava a nenhum exame |
+| Corrigir só "(CONTRASTADO)" | Resolve a uretrocistografia | Não resolve "abdome total" |
+
+**Escolha:** a segunda, mais a correção de "(CONTRASTADO)" na busca, porque é um defeito real dela. "Encontrar" usa as respostas de "não localizei" do próprio montador e a busca do catálogo com o contexto da conversa.
+
+**Resultado:** no retrato dos 814 exames pelo seletor, `main` × branch, tudo idêntico. Há testes com as leituras reais do site em 29/11.

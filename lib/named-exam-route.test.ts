@@ -65,3 +65,29 @@ it("enterotomografia em uma palavra encontra a entero tomografia", async () => {
   expect(data.reply).toMatch(/trazer 1 caixa de macrogol/)
   expect(data.reply).not.toMatch(/condutos auditivos|articula/i)
 })
+
+it.each([
+  ["tomografia de abdome precisa de jejum?", [], { modalidade: "tomografia_computadorizada", exame: "abdome total", contraste: null, sedacao: null, lado: null, topico: "jejum", varios_exames: false }],
+])("quando a leitura do modelo não acha exame e o catálogo acha, o catálogo responde: %s", async (message, history, reading) => {
+  process.env.GROQ_API_KEY = "test"
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(reading) } }] }) })))
+  const data = await (await POST(new Request("http://localhost/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, profile: "patient", history }) }))).json()
+  expect(data.reason).not.toBe("llm-interpretation")
+  expect(data.reply).not.toMatch(/Não localizei um exame compatível/)
+})
+
+it("resposta curta 'pediátrica' depois do esclarecimento: o catálogo responde mesmo se o modelo não achar o exame", async () => {
+  process.env.GROQ_API_KEY = "test"
+  // The reading the published model returned on 29/11/2026: right exam, but "com contraste" did not match "(CONTRASTADO)".
+  const reading = { modalidade: "radiologia_convencional", exame: "uretrocistografia pediátrica", contraste: "com", sedacao: null, lado: null, topico: "preparo", varios_exames: false }
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(reading) } }] }) })))
+  const history = [{ role: "user", content: "qual o preparo da uretrocistografia?" }, { role: "assistant", content: "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)" }]
+  const data = await (await POST(new Request("http://localhost/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: "pediátrica", profile: "professional", history }) }))).json()
+  expect(data.reply).toMatch(/norfloxacino/)
+})
+
+it("'com contraste' encontra os exames de raio-X escritos como (CONTRASTADO)", async () => {
+  const { searchExames } = await import("@/lib/search")
+  const exams = (await import("@/data/exames.json")).default as never
+  expect(searchExames("raio-x uretrocistografia pediátrica com contraste qual o preparo", exams).map((e: { sigla: string }) => e.sigla)).toEqual(["RXURP"])
+})

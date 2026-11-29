@@ -163,6 +163,8 @@ function identityText(text: string): string {
     // The catalog writes "ENTERO TOMOGRAFIA"; people write "enterotomografia" or "entero-ressonância".
     .replace(/\bentero ?tomografia\b/g, 'entero tomografia')
     .replace(/\bentero ?r?ressonancia\b/g, 'entero ressonancia')
+    // Contrast X-ray names say "(CONTRASTADO)"; a reading "com contraste" must still match them.
+    .replace(/\bcontrastado\b/g, 'com contraste')
 }
 
 // These are lexical catalog identities, not clinical preparation equivalences.
