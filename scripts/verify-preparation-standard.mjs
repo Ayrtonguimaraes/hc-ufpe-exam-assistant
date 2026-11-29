@@ -59,7 +59,8 @@ export function validateItems({ standard, fontes, exams, preparations, conflicts
       const covered = new Set(target.aplicaA.exames ?? [])
       if (!(exames ?? []).every(s => covered.has(s))) fail(`substitui ${other}, mas vale para exames que ${other} não cobre: ${where}`)
     }
-    if (!exames?.length && !grupo && !text(item.semExameNoCatalogo)) fail(`Item sem exame, grupo ou justificativa: ${where}`)
+    if (!exames?.length && !grupo && !text(item.semExameNoCatalogo) && item.aplicaA?.todos !== true) fail(`Item sem exame, grupo ou justificativa: ${where}`)
+    if (item.aplicaA?.todos === true && (exames?.length || grupo)) fail(`Item geral (todos) não pode ter exame ou grupo: ${where}`)
     for (const sigla of exames ?? []) if (!siglas.has(sigla)) fail(`Sigla inexistente no catálogo: ${where}/${sigla}`)
     if (grupo && !preparations[grupo]) fail(`Grupo de preparo inexistente: ${where}/${grupo}`)
     for (const ref of [item.fonte, ...(item.fontesAdicionais ?? [])]) {

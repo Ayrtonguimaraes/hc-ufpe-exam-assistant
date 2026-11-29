@@ -11,6 +11,7 @@ import { restrictionsForQuestion, excludesExam } from "@/lib/service-restriction
 import { evidenceText } from "@/lib/documentary-evidence"
 import { asksInpatientFlow, inpatientModalities, inpatientFlowMarkdown } from "@/lib/inpatient-checklist"
 import { preparationDrugLines, seafoodAllergyNote } from "@/lib/standard-answer"
+import { whatToBringBlock, xrayRequestFlow } from "@/lib/standard-preparation"
 import type { ChatMessage, Exame, PreparosFile, Profile, Source } from "@/lib/types"
 
 const exames = examesData as Exame[]
@@ -54,12 +55,12 @@ function listaRaioxReply(): { reply: string; sources: Source[] } | null {
 
 /** Monta a resposta do fluxo operacional de raio-X a partir da base. */
 function fluxoReply(): { reply: string; sources: Source[] } | null {
-  const fluxo = preparos.meta.fluxo_raiox
+  const fluxo = xrayRequestFlow()
   if (!fluxo) return null
   const reply =
     `**${fluxo.titulo}**\n\n` +
-    fluxo.passos.map((p) => p).join("\n") +
-    `\n\n**Telefone do setor de Raio-X contrastado:** ${fluxo.telefone}`
+    fluxo.passos.map((p) => p.texto).join("\n") +
+    `\n\n**Telefone do setor de Raio-X contrastado:** ${preparos.meta.orientacoes_gerais.telefones.raio_x_contrastado}`
   return { reply, sources: [{ nome: "Fluxo de solicitação Raio-X" }] }
 }
 
@@ -128,7 +129,7 @@ function buildResponse(
     sources: matched.map(e => ({ nome: e.nome, ...(profile === 'professional' ? {sigla:e.sigla} : {}) })),
   }
   if (intent === "documents") return {
-    reply: '**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\nEsta é a lista geral do cadastro. Documentos ou exames adicionais específicos devem ser confirmados com o setor.' +
+    reply: whatToBringBlock() + '\n\nEsta é a lista geral do cadastro. Documentos ou exames adicionais específicos devem ser confirmados com o setor.' +
       (matched.length ? '\n\nContato do setor: ' + phoneForModalidade(matched[0].modalidade) + '.' : ''),
     sources: matched.map(e => profile === "professional" ? { nome: e.nome, sigla: e.sigla } : { nome: e.nome }),
   }

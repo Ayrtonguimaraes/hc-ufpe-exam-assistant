@@ -5,7 +5,7 @@ import registry from "@/data/documentary-evidence.json"
 import { factsForExam } from "./documentary-evidence"
 import { normalize } from "./search"
 import { prettifyExamName } from "./exam-options"
-import { daysBefore, fastingHours, standardItem, standardItemsFor, standardSource, type StandardItem } from "./standard-preparation"
+import { daysBefore, fastingHours, standardItem, standardItemsFor, standardSource, xrayRequestFlow, type StandardItem } from "./standard-preparation"
 import type { Exame, PreparosFile } from "./types"
 
 const exames = examesData as Exame[]
@@ -91,10 +91,6 @@ const CATALOG_GAP = "Lacuna no cadastro — validar com a UDI"
 const DISCLAIMER =
   "Checklist de apoio gerado a partir dos documentos do setor e do cadastro do projeto. Todos os itens estão com validação pendente pela UDI e pela enfermagem. Não substitui a prescrição, o protocolo institucional nem a avaliação do radiologista. Não contém dados de paciente nem integração com o AGHU."
 
-const MEDICATION = /medica[cç]|comprimido|gotas|\bmg\b|polaramine|norfloxacino|bisacodil|dulcolax|laxol|luftal|simeticona/i
-const DIABETES = /diabetes|metformina/i
-const AHEAD = /antev[eé]spera|v[eé]spera|48\s?h|dias? antes|\d+ dias|ap[oó]s o jantar|um dia ap[oó]s/i
-const FASTING = /jejum/i
 
 
 const CBR_METFORMIN = "Diretrizes para o uso de meios de contraste intravenosos (equipe do curso AVR/CBR, adaptadas da ESUR v10) — divergência a decidir pela UDI"
@@ -173,10 +169,6 @@ function catalogSource(titulo: string): string {
   return `Cadastro de preparos — ${titulo} (${PENDING})`
 }
 
-function sentencesOf(text: string | undefined): string[] {
-  return (text ?? "").split(/(?<=[.;])\s+/).map(s => s.trim()).filter(Boolean)
-}
-
 function factText(id: string): { text: string; source: string } | null {
   const fact = (registry.facts as { id: string; text: string; textProfessional?: string; sourceId: string; locator: string }[]).find(f => f.id === id)
   if (!fact) return null
@@ -215,11 +207,11 @@ export function examLabel(exam: Exame): string {
 /** Inpatient flow steps documented for a modality, with their sources. */
 export function inpatientFlow(modalidade: string): { title: string; steps: ChecklistItem[] } | null {
   if (modalidade === "radiologia_convencional") {
-    const rx = preparos.meta.fluxo_raiox
+    const rx = xrayRequestFlow()
     if (!rx) return null
     return {
       title: "Raio-X — paciente internado",
-      steps: rx.passos.map(p => ({ text: p.replace(/^\d+(\.\d+)?\.\s*/, ""), source: `Fluxo de solicitação Raio-X (cadastro do projeto) (${PENDING})` })),
+      steps: rx.passos.map(p => ({ text: p.texto.replace(/^\d+(\.\d+)?\.\s*/, ""), source: `Fluxo de solicitação Raio-X (cadastro do projeto) (${PENDING})` })),
     }
   }
   const f = flow.flows[modalidade]
@@ -240,7 +232,6 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
   const isRX = exam.modalidade === "radiologia_convencional"
   const sedation = attrs.sedation ?? !!conditions.sedacao
   const pending = !preparo || preparo.status === "pendente"
-  const registered = pending ? [] : sentencesOf(preparo.orientacoes).concat(sentencesOf(preparo.observacoes))
   const src = catalogSource(preparo?.titulo ?? exam.preparo_id)
   const examAt = options.examAt && !Number.isNaN(options.examAt.getTime()) ? options.examAt : undefined
   // A child, by the informed age or by the exam itself: adult doses from the sheets are never shown.
@@ -296,19 +287,9 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
     if (conditions.diabetico && attrs.contrast && stdDrugs.some(i => /metformina/.test(i.medicamento!.principioAtivo))) {
       aoPedir.push({ text: "As diretrizes do CBR (curso AVR, adaptadas da ESUR v10) mantêm a metformina quando a TFGe é de 30 mL/min/1,73 m² ou mais; a regra da folha é mais restritiva. Registrar a função renal do paciente e confirmar com a UDI qual regra vale.", source: CBR_METFORMIN })
     }
-  } else {
-    const meds = registered.filter(s => MEDICATION.test(s) && !DIABETES.test(s))
-    for (const s of meds) {
-      aoPedir.push(child
-        ? { text: "Prescrever o medicamento do preparo previsto no cadastro. Dose para criança não documentada (a posologia registrada é de adulto): definir com o médico assistente e confirmar com a UDI.", source: src, highlight: true }
-        : { text: `Prescrever o medicamento do preparo, conforme o cadastro: ${s} Confirmar dose e esquema com o protocolo da UDI (inventário de medicamentos em validação).`, source: src, highlight: true })
-    }
   }
   if (conditions.diabetico && attrs.contrast && !stdDrugs.some(i => /metformina|antidiab/.test(i.medicamento!.principioAtivo))) {
-    const mriRule = registered.find(s => DIABETES.test(s))
-    aoPedir.push(mriRule
-      ? { text: `Paciente diabético: o cadastro registra "${mriRule}" Ajustar a metformina conforme o protocolo da instituição.`, source: src, highlight: true }
-      : { text: "Paciente diabético em exame com contraste: ajustar a metformina conforme o protocolo. O prazo de suspensão não está cadastrado para este exame; confirmar com a UDI.", source: CATALOG_GAP, highlight: true })
+    aoPedir.push({ text: "Paciente diabético em exame com contraste: ajustar a metformina conforme o protocolo. O prazo de suspensão não está cadastrado para este exame; confirmar com a UDI.", source: CATALOG_GAP, highlight: true })
   }
   if (conditions.alergiaContraste && attrs.contrast) {
     // The documented contraindication applies to any contrast CT the checklist is asked for, as it did with the old fact.
@@ -337,12 +318,6 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
       antecedencia.push({ text: text + startDay(daysBefore(i), examAt), source: m ? drugSource(i) : standardSource(i), highlight: !!m && i.indispensavel })
       if (!m && i.indispensavel) handoffItems.add(i.texto)
     }
-  } else {
-    for (const s of registered.filter(s => AHEAD.test(s) && !(FASTING.test(s) && !MEDICATION.test(s)))) {
-      if (DIABETES.test(s) && !conditions.diabetico) continue
-      const text = MEDICATION.test(s) && child ? "Iniciar no prazo o medicamento do preparo prescrito pelo médico (dose para criança não documentada)." : MEDICATION.test(s) ? `Iniciar no prazo (medicamento prescrito): ${s}` : s
-      antecedencia.push({ text, source: src, highlight: MEDICATION.test(s) })
-    }
   }
   if (isCT) antecedencia.push({ text: "O setor de TC confirma com o andar só na véspera: preparos que começam antes disso precisam ser iniciados pelo andar sem esperar essa ligação.", source: cite({ sourceId: "orientacoes-tc-rm", locator: "P63; fluxograma — hipótese H1 a validar" }) })
   if (isMRI) antecedencia.push(fromSourced(flow.flows.ressonancia_magnetica.steps[1]))
@@ -356,8 +331,6 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
     handoffItems.add(stdFasting.length > 1 ? "Jejum conforme a folha indicada pelo setor (há folhas divergentes)" : stdFasting[0].texto)
   } else if (facts.length) {
     for (const f of facts) jejum.push({ text: f.text + fastingTime(f.text, examAt), source: `${f.sourceTitle} — ${f.locator} (${PENDING})` })
-  } else if (!unreconciledMRI) {
-    for (const s of registered.filter(s => FASTING.test(s))) jejum.push({ text: s + fastingTime(s, examAt), source: src })
   }
   if (!jejum.length) {
     jejum.push({ text: unreconciledMRI

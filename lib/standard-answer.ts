@@ -25,6 +25,7 @@ export const STANDARD_GROUPS = new Set([
   "us_pelvica_vias_urinarias",
   "rm_simples",
   "rm_contraste",
+  "radiologia_sem_preparo",
 ])
 
 const sources = (sourcesData as { sources: Record<string, { title: string; sha256: string | null }> }).sources
@@ -92,6 +93,8 @@ export const BLADDER_NOT_REGISTERED = "Não tenho uma orientação específica s
 export function standardPreparation(exam: Exame, profile: Profile, asked: string): { lines: string[]; evidence: EvidenceReference[]; conflict: boolean; inherited: "none" | "some" | "all"; arrival: boolean } | null {
   // The patient sees only what is meant for the patient (e.g. not the AGHU/APAC request steps).
   let items = answerItems(exam).filter(i => profile === "professional" || i.publico.includes("paciente"))
+  // The exam's own arrival time (e.g. one hour for densitometry) also answers "com quanto tempo chego?" in a fasting question.
+  const ownArrival = items.filter(i => i.tipo === "chegada")
   if (!items.length) return null
   const fastingMissing = exam.modalidade === "tomografia_computadorizada" && !items.some(i => i.tipo === "jejum")
   if (/jeju/.test(asked) && !/preparo/.test(asked)) items = items.filter(i => i.tipo === "jejum")
@@ -110,7 +113,8 @@ export function standardPreparation(exam: Exame, profile: Profile, asked: string
 
   // One line per kind of instruction: the bladder appears in the general document and in the scanned sheet.
   const seen = new Set<string>()
-  const arrivalItems = items.filter(i => i.tipo === "chegada" && !/jeju|bexiga/.test(asked))
+  const specific = (/jeju/.test(asked) || /bexiga/.test(asked)) && !/preparo/.test(asked)
+  const arrivalItems = !specific ? items.filter(i => i.tipo === "chegada") : /cheg|antecedencia/.test(asked) ? ownArrival : []
   for (const i of arrivalItems) lines.push(`**Quando chegar:** ${line(i, profile)}`)
   const others = items
     .filter(i => i.tipo !== "jejum" && i.tipo !== "chegada" && !i.medicamento)

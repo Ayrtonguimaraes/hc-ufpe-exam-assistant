@@ -5,7 +5,7 @@ import type { Exame } from "./types"
 /** One atomic preparation item from data/orientacoes-preparo.json (see docs/padrao-dados.md). */
 export type StandardItem = {
   id: string
-  aplicaA: { exames?: string[]; grupo?: string; regra?: { modalidade: string; nomeTodos: string[]; nomeNenhum?: string[] } }
+  aplicaA: { exames?: string[]; grupo?: string; todos?: boolean; regra?: { modalidade: string; nomeTodos: string[]; nomeNenhum?: string[] } }
   tipo: string
   texto: string
   /** Wording for the professional profile when the patient text speaks to "you". */
@@ -40,6 +40,21 @@ export function standardItemsFor(exam: Exame): StandardItem[] {
   const applicable = items.filter(i => i.aplicaA.exames?.includes(exam.sigla) || i.aplicaA.grupo === exam.preparo_id)
   const replaced = new Set(applicable.flatMap(i => i.substitui ?? []))
   return applicable.filter(i => !replaced.has(i.id))
+}
+
+/** General guidance that applies to every exam (aplicaA.todos), e.g. what to bring and the default arrival time. */
+export const generalItems = (tipo: string): StandardItem[] => items.filter(i => i.aplicaA.todos && i.tipo === tipo)
+
+/** "O que levar" block, from the general items. */
+export const whatToBringBlock = (): string => "**O que levar:**\n\n" + generalItems("levar").map(i => `- ${i.texto}`).join("\n")
+
+/** Default arrival instruction, from the general items. */
+export const defaultArrival = (): string => generalItems("chegada")[0]?.texto ?? "Confirme o horário de chegada com o setor."
+
+/** The X-ray request and realization flow (items rx-fluxo-*, in order); the title is the items' `semExameNoCatalogo`. */
+export function xrayRequestFlow(): { titulo: string; passos: StandardItem[] } | null {
+  const passos = items.filter(i => i.id.startsWith("rx-fluxo-"))
+  return passos.length ? { titulo: (passos[0] as StandardItem & { semExameNoCatalogo?: string }).semExameNoCatalogo ?? "Fluxo de raio-X", passos } : null
 }
 
 /** One item by its id, whatever exam it applies to. */

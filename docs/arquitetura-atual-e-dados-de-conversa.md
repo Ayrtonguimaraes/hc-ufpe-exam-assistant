@@ -9,7 +9,7 @@ O assistente é uma aplicação Next.js sem cadastro de usuários e sem integra�
 A resposta clínica-operacional é produzida prioritariamente por regras determinísticas e pelos dados documentais versionados. Os modelos de linguagem são auxiliares:
 
 - **Groq (`openai/gpt-oss-120b`)** pode interpretar texto livre em campos estruturados. Ele não redige a orientação final.
-- **Claude (`claude-sonnet-4-5`)** permanece como caminho opcional para perguntas que chegam ao compositor de contexto, como algumas listagens e fluxos. A resposta recebe um contexto restrito.
+- **Claude:** o caminho opcional com Claude foi removido em 29/11/2026 (`docs/decisoes.md`, D-008). O projeto não tem chave paga, e o Groq é o único modelo.
 - Sem chave, timeout, resposta inválida ou falha do provedor, o sistema mantém o caminho determinístico.
 
 Não há índice vetorial nem embeddings na implementação atual.
@@ -35,7 +35,7 @@ Não há índice vetorial nem embeddings na implementação atual.
 3. Políticas determinísticas tratam medicamentos, restrições do serviço, fluxo do internado, ambiguidades, exames conhecidos e itens já estruturados.
 4. Para texto livre elegível e com `GROQ_API_KEY`, o Groq recebe uma instrução de extração, até quatro mensagens recentes truncadas a 400 caracteres e a mensagem atual truncada a 600 caracteres. A saída precisa ser um JSON dentro do esquema aceito.
 5. Os campos interpretados são validados e convertidos novamente em uma consulta ao catálogo. A resposta final continua vindo dos dados locais.
-6. Algumas perguntas que não foram resolvidas pelos caminhos anteriores podem usar Claude quando `CLAUDE_API_KEY` está configurada. Nesse caminho são enviados o contexto documental montado pela API, até oito mensagens recentes e a mensagem atual.
+6. O que não foi resolvido pelos caminhos anteriores recebe a resposta determinística montada a partir dos dados.
 7. A API devolve a resposta e as referências. O navegador adiciona o resultado à conversa local.
 
 ## 4. Dados de conversa no navegador
@@ -64,11 +64,10 @@ Uma conversa nova só passa a ser persistida depois da primeira mensagem. Limpar
 | --- | --- | --- |
 | Route Handler `/api/chat` | Mensagem, perfil, histórico da conversa ativa e identificador do exame selecionado | O código não grava conversas em banco ou arquivo no servidor |
 | Groq | Instrução de interpretação, mensagem atual truncada e até quatro mensagens recentes truncadas | Não definida no repositório; depende do contrato e das configurações do provedor |
-| Anthropic | Contexto documental, mensagem atual e até oito mensagens recentes | Não definida no repositório; depende do contrato e das configurações do provedor |
 | Vercel Analytics | Componente padrão habilitado em produção; não há eventos customizados com conteúdo da conversa | Depende das configurações da conta Vercel |
 | Logs da aplicação | Mensagem de erro do provedor quando a IA falha; o código não registra deliberadamente pergunta e resposta | Retenção e acesso dos logs dependem da plataforma |
 
-As chaves `GROQ_API_KEY` e `CLAUDE_API_KEY` ficam somente no ambiente do servidor. Elas não são enviadas ao navegador.
+A chave `GROQ_API_KEY` fica somente no ambiente do servidor e não é enviada ao navegador.
 
 ## 6. Limitações e riscos atuais
 
@@ -78,7 +77,7 @@ As chaves `GROQ_API_KEY` e `CLAUDE_API_KEY` ficam somente no ambiente do servido
 - O prazo de sete dias e o limite de trinta conversas são decisões técnicas existentes, ainda não uma política institucional aprovada.
 - Não há botão para excluir todas as conversas de uma vez nem exportação do histórico.
 - Não há autenticação ou controle de acesso: qualquer pessoa com acesso ao mesmo perfil do navegador pode abrir as conversas salvas.
-- O projeto não controla, pelo código, a retenção realizada por Groq, Anthropic, Vercel Analytics ou logs da Vercel.
+- O projeto não controla, pelo código, a retenção realizada por Groq, Vercel Analytics ou logs da Vercel.
 - As orientações documentais ainda possuem itens com validação da UDI pendente e conflitos explícitos.
 
 ## 7. Decisões pendentes dos responsáveis
@@ -94,7 +93,6 @@ Estas decisões precisam de participação dos responsáveis pelo projeto, da UD
 | Acesso ao histórico local | Qualquer pessoa com acesso ao mesmo navegador | Responsável pelo produto e segurança | Pendente |
 | Exclusão | Uma conversa por vez | Responsável pelo produto | Pendente |
 | Uso do Groq | Interpretação opcional de texto livre e histórico recente | Responsável institucional/privacidade | Pendente |
-| Uso do Anthropic | Geração opcional em caminhos residuais | Responsável institucional/privacidade | Pendente |
 | Analytics e logs | Configuração da conta Vercel não está documentada no repositório | Administrador da Vercel | Pendente |
 | Atendimento a solicitações do titular | Não existe processo documentado | Responsável institucional/privacidade | Pendente |
 
