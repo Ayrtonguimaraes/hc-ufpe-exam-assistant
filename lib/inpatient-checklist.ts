@@ -1,7 +1,6 @@
 import examesData from "@/data/exames.json"
 import preparosData from "@/data/preparos.json"
 import flowData from "@/data/inpatient-flow.json"
-import registry from "@/data/documentary-evidence.json"
 import { factsForExam } from "./documentary-evidence"
 import { normalize } from "./search"
 import { prettifyExamName } from "./exam-options"
@@ -169,11 +168,10 @@ function catalogSource(titulo: string): string {
   return `Cadastro de preparos — ${titulo} (${PENDING})`
 }
 
-function factText(id: string): { text: string; source: string } | null {
-  const fact = (registry.facts as { id: string; text: string; textProfessional?: string; sourceId: string; locator: string }[]).find(f => f.id === id)
-  if (!fact) return null
-  const source = registry.sources[fact.sourceId as keyof typeof registry.sources]
-  return { text: fact.textProfessional ?? fact.text, source: `${source.title} — ${fact.locator} (${PENDING})` }
+/** A service restriction item (e.g. the MRI weight limit), as the checklist shows it to the professional. */
+function restrictionText(id: string): { text: string; source: string } | null {
+  const item = standardItem(id)
+  return item ? { text: item.textoProfissional ?? item.texto, source: standardSource(item) } : null
 }
 
 function phoneFor(modalidade: string): string {
@@ -258,11 +256,11 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
 
   // Service restrictions that rule the exam out come first.
   if (isMRI && (conditions.pesoKg ?? 0) > 120) {
-    const f = factText("rm-weight-limit")
+    const f = restrictionText("rm-limite-peso")
     if (f) alerts.push({ ...f, highlight: true })
   }
   if (isMRI && conditions.idade !== undefined && conditions.idade < 8) {
-    const f = factText("rm-age-limit")
+    const f = restrictionText("rm-limite-idade")
     if (f) alerts.push({ ...f, highlight: true })
   }
   if (attrs.sedation === false && conditions.sedacao) {

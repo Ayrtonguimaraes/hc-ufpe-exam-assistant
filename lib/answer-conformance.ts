@@ -1,5 +1,4 @@
 import standardData from "@/data/orientacoes-preparo.json"
-import evidenceData from "@/data/documentary-evidence.json"
 import type { Exame, Profile } from "./types"
 
 /**
@@ -22,6 +21,7 @@ export type Item = {
   texto: string
   textoProfissional?: string
   substitui?: string[]
+  exibicao?: string
   condicao?: string
   publico: string[]
   indispensavel: boolean
@@ -99,12 +99,11 @@ export const unsourcedIndispensable = (i: Item) => !!i.medicamento && i.medicame
  * o remédio indispensável sem folha e, para o paciente, os itens que não são para ele.
  */
 export const expectedInGeneralAnswer = (items: Item[], profile: Profile = "professional") =>
-  items.filter(i => !i.condicao && !unsourcedIndispensable(i) && (profile === "professional" || i.publico.includes("paciente")))
+  items.filter(i => !i.condicao && !unsourcedIndispensable(i) && (i.exibicao ?? "linha") === "linha" && (profile === "professional" || i.publico.includes("paciente")))
 
-/** Restrições do serviço de ressonância que a resposta precisa lembrar, lidas dos fatos documentais. */
-type Restriction = { id: string; text: string; textProfessional?: string; topic: string; appliesTo: string[]; modality: string; showWithExam?: boolean }
+/** Restrições do serviço que a resposta precisa lembrar: itens com `exibicao: "bloco-restricoes"` que valem para o exame. */
 export const restrictionsFor = (exam: Pick<Exame, "sigla">) =>
-  (evidenceData as { facts: Restriction[] }).facts.filter(f => f.topic === "restriction" && f.showWithExam && f.modality === "ressonancia_magnetica" && f.appliesTo.includes(exam.sigla))
+  ITEMS.filter(i => i.exibicao === "bloco-restricoes" && i.aplicaA.exames?.includes(exam.sigla))
 
 export const UNRECONCILED_FASTING = /condicoes de jejum que dependem do tipo de ressonancia e ainda nao foram reconciliadas/
 
@@ -186,7 +185,7 @@ export function checkReply(exam: Pick<Exame, "sigla" | "nome" | "preparo_id">, p
   if (ABSENT_FASTING.test(r) && fastingExpected) add("aviso-de-ausencia-indevido", "diz que o jejum não está cadastrado, mas o exame tem jejum")
   if (/^tc_/.test(exam.preparo_id) && expected.length && !fastingExpected && !ABSENT_FASTING.test(r)) add("aviso-de-jejum-ausente", "tomografia sem jejum documentado e sem o aviso de que ele não está cadastrado")
   // Ressonância: o bloco de restrições, o jejum não reconciliado e o remédio sem folha (D-007).
-  for (const f of restrictionsFor(exam)) if (!r.includes(norm(profile === "professional" ? f.textProfessional ?? f.text : f.text))) add("restricao-do-servico-ausente", f.id)
+  for (const f of restrictionsFor(exam)) if (!r.includes(norm(textFor(f, profile)))) add("restricao-do-servico-ausente", f.id)
   if (exam.preparo_id === "rm_contraste") {
     if (!UNRECONCILED_FASTING.test(r)) add("jejum-nao-reconciliado-sem-aviso", "a RM com contraste precisa dizer que o jejum não foi reconciliado")
     const hours = r.match(/jejum de \d+ ?(h|horas)\b/)

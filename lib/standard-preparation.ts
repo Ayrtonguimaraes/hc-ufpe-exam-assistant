@@ -10,6 +10,8 @@ export type StandardItem = {
   texto: string
   /** Wording for the professional profile when the patient text speaks to "you". */
   textoProfissional?: string
+  /** Where the item appears: as a line of the answer (default), in the service restrictions block, or only when asked (D-009). */
+  exibicao?: "linha" | "bloco-restricoes" | "so-quando-perguntado"
   /** Items this one replaces for the exams it applies to (e.g. a notice that two fasting rules disagree). */
   substitui?: string[]
   momento?: { inicio?: string; fim?: string; duracao?: string; duracaoMin?: string; duracaoMax?: string }
