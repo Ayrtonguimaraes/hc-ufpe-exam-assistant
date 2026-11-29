@@ -41,7 +41,7 @@ The exam catalog is generated from the official spreadsheet (`docs-exames-udi-ag
 |------|-------|
 | Exams (`data/exames.json`) | **814** |
 | Legacy preparation groups (`data/preparos.json`) | 23: 12 `ok`, 4 partial, 7 pending |
-| Standardized atomic items (`data/orientacoes-preparo.json`) | 56: 35 documentary, 17 conflicting, 4 without located source; none approved by UDI |
+| Standardized atomic items (`data/orientacoes-preparo.json`) | 64: 39 documentary, 17 conflicting, 8 without located source; none approved by UDI |
 
 Exams by modality:
 

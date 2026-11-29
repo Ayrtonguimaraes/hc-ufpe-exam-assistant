@@ -54,18 +54,14 @@
       "orientacoes": "Jejum de 4 a 6h. Para abdômen total: comparecer com a bexiga cheia; no setor, o paciente também será orientado a ingerir água para tal.",
       "status": "parcial",
       "fact_ids": [
-        "us-abdomen-fasting",
-        "us-full-abdomen-bladder"
+        "us-abdomen-fasting"
       ],
       "observacoes": "Orientações extraídas dos parágrafos 30–35. O documento contém também orientação medicamentosa, não reproduzida automaticamente; confirmar o preparo completo com a UDI. A orientação de bexiga cheia aplica-se somente aos exames explicitamente citados, conforme os fatos estruturados."
     },
     "us_pelvica_vias_urinarias": {
       "titulo": "Ultrassonografia pélvica / vias urinárias",
       "orientacoes": "Comparecer com a bexiga cheia. No setor, o paciente também será orientado a ingerir água para tal.",
-      "status": "parcial",
-      "fact_ids": [
-        "us-full-abdomen-bladder"
-      ]
+      "status": "parcial"
     },
     "us_obstetrica": {
       "titulo": "Ultrassonografia obstétrica",

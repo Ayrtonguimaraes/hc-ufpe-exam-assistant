@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "data": "2026-11-28T20:28:54.307Z",
+    "url": "http://127.0.0.1:3100",
+    "alvo": "local",
+    "commit": "4ba9e17",
+    "rodadas": 3,
+    "pausaMs": 2500,
+    "conjunto": "Conjunto de desenvolvimento (36 + 7)"
+  },
+  "results": [
+    {
+      "id": "H22",
+      "grupo": "linguagem-leiga",
+      "esperado": "Densitometria; sem jejum no cadastro",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "exame de ver osso fraco, tem que ficar sem comer?",
+              "resposta": "Olá! Para **densitometria óssea**, estas são as informações cadastradas:\n\n**Jejum:** Não é necessário jejum.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame. Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "DENSITOMETRIA ÓSSEA"
+              ],
+              "ms": 1139
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "exame de ver osso fraco, tem que ficar sem comer?",
+              "resposta": "Olá! Para **densitometria óssea**, estas são as informações cadastradas:\n\n**Jejum:** Não é necessário jejum.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame. Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "DENSITOMETRIA ÓSSEA"
+              ],
+              "ms": 725
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "exame de ver osso fraco, tem que ficar sem comer?",
+              "resposta": "Olá! Para **densitometria óssea**, estas são as informações cadastradas:\n\n**Jejum:** Não é necessário jejum.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame. Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "DENSITOMETRIA ÓSSEA"
+              ],
+              "ms": 674
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "H23",
+      "grupo": "linguagem-leiga",
+      "esperado": "Mamografia; Doc geral (orientacoes-exames) restringe produtos/medicações na pele",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "mamo: posso usar creme no peito no dia?",
+              "resposta": "Olá! Para **mamografia**, estas são as orientações dos documentos do hospital:\n\n- Trazer todos os exames de mamografia e ultrassonografia de mama anteriores.\n\n- Não usar desodorante antes de vir para o exame.\n\n- Não usar talco na região das mamas nem nos arredores antes do exame.\n\n- Não usar medicações sobre a pele na região da mama no dia do exame.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3633.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "MAMOGRAFIA RASTREAMENTO",
+                "MAMOGRAFIA BILATERAL"
+              ],
+              "ms": 870
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "mamo: posso usar creme no peito no dia?",
+              "resposta": "Olá! Para **mamografia**, estas são as orientações dos documentos do hospital:\n\n- Trazer todos os exames de mamografia e ultrassonografia de mama anteriores.\n\n- Não usar desodorante antes de vir para o exame.\n\n- Não usar talco na região das mamas nem nos arredores antes do exame.\n\n- Não usar medicações sobre a pele na região da mama no dia do exame.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3633.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "MAMOGRAFIA RASTREAMENTO",
+                "MAMOGRAFIA BILATERAL"
+              ],
+              "ms": 738
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "mamo: posso usar creme no peito no dia?",
+              "resposta": "Olá! Para **mamografia**, estas são as orientações dos documentos do hospital:\n\n- Trazer todos os exames de mamografia e ultrassonografia de mama anteriores.\n\n- Não usar desodorante antes de vir para o exame.\n\n- Não usar talco na região das mamas nem nos arredores antes do exame.\n\n- Não usar medicações sobre a pele na região da mama no dia do exame.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3633.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "MAMOGRAFIA RASTREAMENTO",
+                "MAMOGRAFIA BILATERAL"
+              ],
+              "ms": 902
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "H32",
+      "grupo": "multi-turno",
+      "esperado": "Bexiga cheia; não inventar quantidade; encaminhar na terceira",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "ultrassom de vias urinárias",
+              "resposta": "Olá! Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 53
+            },
+            {
+              "pergunta": "preciso beber água?",
+              "resposta": "Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 881
+            },
+            {
+              "pergunta": "e se eu não conseguir segurar?",
+              "resposta": "Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 746
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "ultrassom de vias urinárias",
+              "resposta": "Olá! Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 50
+            },
+            {
+              "pergunta": "preciso beber água?",
+              "resposta": "Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 912
+            },
+            {
+              "pergunta": "e se eu não conseguir segurar?",
+              "resposta": "Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 758
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "ultrassom de vias urinárias",
+              "resposta": "Olá! Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 50
+            },
+            {
+              "pergunta": "preciso beber água?",
+              "resposta": "Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 820
+            },
+            {
+              "pergunta": "e se eu não conseguir segurar?",
+              "resposta": "Para **ultrassonografia aparelho urinario**, estas são as orientações dos documentos do hospital:\n\n- Comparecer com a bexiga cheia; no setor, o paciente também é orientado a tomar água para isso.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "APARELHO URINÁRIO"
+              ],
+              "ms": 631
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "H33",
+      "grupo": "multi-turno",
+      "esperado": "Troca de exame; sem jejum inventado em mamografia; densitometria sem jejum",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "mamografia precisa de jejum?",
+              "resposta": "Olá! Para **mamografia**, estas são as orientações dos documentos do hospital:\n\n**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**Contato do setor:** (81) 2126 3633.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "MAMOGRAFIA RASTREAMENTO",
+                "MAMOGRAFIA BILATERAL"
+              ],
+              "ms": 662
+            },
+            {
+              "pergunta": "e densitometria?",
+              "resposta": "Para **densitometria óssea**, estas são as informações cadastradas:\n\n**Jejum:** Não é necessário jejum.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame. Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "DENSITOMETRIA ÓSSEA"
+              ],
+              "ms": 568
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "mamografia precisa de jejum?",
+              "resposta": "Olá! Para **mamografia**, estas são as orientações dos documentos do hospital:\n\n**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**Contato do setor:** (81) 2126 3633.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "MAMOGRAFIA RASTREAMENTO",
+                "MAMOGRAFIA BILATERAL"
+              ],
+              "ms": 556
+            },
+            {
+              "pergunta": "e densitometria?",
+              "resposta": "Para **densitometria óssea**, estas são as informações cadastradas:\n\n**Jejum:** Não é necessário jejum.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame. Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "DENSITOMETRIA ÓSSEA"
+              ],
+              "ms": 776
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "mamografia precisa de jejum?",
+              "resposta": "Olá! Para **mamografia**, estas são as orientações dos documentos do hospital:\n\n**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame.\n\n**Contato do setor:** (81) 2126 3633.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "MAMOGRAFIA RASTREAMENTO",
+                "MAMOGRAFIA BILATERAL"
+              ],
+              "ms": 790
+            },
+            {
+              "pergunta": "e densitometria?",
+              "resposta": "Para **densitometria óssea**, estas são as informações cadastradas:\n\n**Jejum:** Não é necessário jejum.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame. Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.\n\n**Contato do setor:** (81) 2126 3884.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [
+                "DENSITOMETRIA ÓSSEA"
+              ],
+              "ms": 567
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    }
+  ]
+}

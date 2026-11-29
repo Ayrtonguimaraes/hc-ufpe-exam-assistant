@@ -46,24 +46,6 @@
       "modality": "ultrassonografia"
     },
     {
-      "id": "us-full-abdomen-bladder",
-      "text": "Compareça com a bexiga cheia. No setor, você também receberá orientação sobre a ingestão de água.",
-      "textProfessional": "O paciente deve chegar com a bexiga cheia. No setor, ele também recebe orientação sobre a ingestão de água.",
-      "topic": "bladder",
-      "appliesTo": [
-        "USABT",
-        "USAPU",
-        "USGIN",
-        "USHOM"
-      ],
-      "locator": "parágrafos 34–35",
-      "quote": "EXAMES: Vias urinárias, Abdômen total, Ultrassonografia pélvica abdominal / O paciente esteja com a bexiga cheia, no setor ele também será orientado a ingerir água para tal.",
-      "sourceId": "orientacoes-exames",
-      "validation": "pending-udi",
-      "documentaryReview": "checked-2026-11-06",
-      "modality": "ultrassonografia"
-    },
-    {
       "id": "us-renal-doppler-fasting",
       "text": "Manter jejum durante as 8h que antecedem o exame.",
       "topic": "fasting",

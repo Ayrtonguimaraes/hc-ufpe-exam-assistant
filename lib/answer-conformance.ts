@@ -49,6 +49,9 @@ export const MIGRATED_GROUPS = [
   "us_doppler_arterias_renais",
   "tc_contraste",
   "tc_simples",
+  "mamografia",
+  "densitometria_ossea",
+  "us_pelvica_vias_urinarias",
 ]
 
 export const norm = (s: string) =>
@@ -82,6 +85,7 @@ const textFor = (i: Item, profile: Profile) => (profile === "professional" ? i.t
 /** Avisos de ausência: só valem quando a ausência é verdadeira (nenhum item do exame; nenhum jejum documentado). */
 export const ABSENT_PREPARATION = /nao tenho o preparo especifico cadastrado/
 export const ABSENT_FASTING = /nao tenho o jejum deste exame cadastrado/
+export const ABSENT_BLADDER = /nao tenho uma orientacao especifica sobre bexiga/
 
 /** Itens que uma resposta geral precisa mostrar: os que dependem de uma condição do paciente ficam para o checklist. */
 export const expectedInGeneralAnswer = (items: Item[]) => items.filter(i => !i.condicao)
@@ -125,7 +129,7 @@ export function linesWithoutItem(reply: string, items: Item[], profile: Profile 
     .filter(l => !/^\*\*[^*]+:\*\*$/.test(l)) // rótulo de seção sozinho, como "**Remédios do preparo:**"
     .filter(l => !/\(c[oó]digo: [A-Z0-9]+\)$/.test(l)) // nome do exame com o código AGHU, no perfil profissional
     .filter(l => !/^\*\*origem da informa/i.test(l))
-    .filter(l => !ABSENT_PREPARATION.test(norm(l)) && !ABSENT_FASTING.test(norm(l))) // conferidos à parte, em checkReply
+    .filter(l => !ABSENT_PREPARATION.test(norm(l)) && !ABSENT_FASTING.test(norm(l)) && !ABSENT_BLADDER.test(norm(l))) // conferidos à parte, em checkReply
     .filter(l => !/^\*\*[^*]+\*\*.*:$/.test(l)) // frase de abertura em negrito que termina em dois-pontos
     .filter(l => {
       const c = core(l.replace(/^- /, "").replace(/^\*\*[^*]+:\*\*\s*/, ""))
@@ -167,7 +171,8 @@ export function checkReply(exam: Pick<Exame, "sigla" | "nome" | "preparo_id">, p
   if (shown.some(i => i.estado === "conflito-pendente") && !/diverg|a confirmar/.test(r)) add("conflito-sem-aviso", shown.filter(i => i.estado === "conflito-pendente").map(i => i.id).join(", "))
   if (expected.length && !/confirmad|validacao|udi pendente/.test(r)) add("sem-aviso-de-validacao-pendente", "a resposta não diz que as orientações aguardam confirmação")
   if (profile === "professional" && !isChildExam(exam)) {
-    for (const i of expected.filter(i => i.medicamento && satisfied(i, expected, reply, profile))) {
+    // A prohibition (class D, e.g. no skin medication before mammography) has no dose to show.
+    for (const i of expected.filter(i => i.medicamento && i.medicamento.classe !== "D" && satisfied(i, expected, reply, profile))) {
       const same = expected.filter(o => o.medicamento?.principioAtivo === i.medicamento!.principioAtivo)
       if (!same.some(o => r.includes(norm(o.medicamento!.posologiaNaFonte)))) add("dose-da-folha-ausente-para-profissional", i.id)
     }
@@ -257,7 +262,7 @@ export function buildReport(results: ExamResult[], sheet: { id: string; detail: 
     ["item-indispensavel-ausente / item-ausente", "exames que respondem pelo formato único", "item do exame (sem condição do paciente) que não aparece na resposta"],
     ["conflito-sem-aviso", "idem", "item de folhas divergentes mostrado sem dizer que as folhas divergem"],
     ["sem-aviso-de-validacao-pendente", "idem", "resposta que não avisa que as orientações aguardam confirmação"],
-    ["dose-da-folha-ausente-para-profissional", "idem, perfil profissional, exames de adulto", "remédio mostrado sem a dose como está na folha"],
+    ["dose-da-folha-ausente-para-profissional", "idem, perfil profissional, exames de adulto", "remédio mostrado sem a dose como está na folha (proibições, classe D, não têm dose)"],
     ["aviso-de-ausencia-indevido", "idem", "\"preparo não cadastrado\" num exame que tem itens, ou \"jejum não cadastrado\" num exame que tem jejum"],
     ["aviso-de-jejum-ausente", "idem, tomografia", "exame com itens, sem jejum documentado, que não avisa que o jejum não está cadastrado"],
   ]))
