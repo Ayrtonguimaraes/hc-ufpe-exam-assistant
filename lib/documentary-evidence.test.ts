@@ -20,18 +20,10 @@ it('biópsias, transvaginal, parede abdominal e peça cirúrgica não herdam pre
  }
  expect(exams.find(e=>e.sigla==='MAMPC')!.preparo_id).toBe('mamografia_pendente')
 })
-it('fatos existentes têm fonte, aplicação exata e nenhuma aprovação clínica implícita', () => {
- expect(new Set(registry.facts.map(f=>f.id)).size).toBe(registry.facts.length)
- for(const fact of registry.facts) {
-  expect(fact.validation).toBe('pending-udi')
-  expect(fact.quote.length).toBeGreaterThan(10)
-  expect(fact.appliesTo.every(code=>exams.some(e=>e.sigla===code))).toBe(true)
- }
- for(const e of exams) {
-  const p=preparations.preparos[e.preparo_id]
-  const selected=factsForExam(e,p)
-  expect(selected.every(f=>registry.facts.find(original=>original.id===f.factId)!.appliesTo.includes(e.sigla))).toBe(true)
- }
+// D-009 (29/11/2026): every fact became a standardized item; the registry keeps only the source hashes.
+it('o registro de fatos está vazio: toda evidência vem do formato único', () => {
+ expect(registry.facts).toEqual([])
+ for(const e of exams) expect(factsForExam(e,preparations.preparos[e.preparo_id])).toEqual([])
 })
 
 it('pedido genérico não recupera procedimentos especializados; pedido explícito mantém o encaminhamento', () => {
@@ -58,7 +50,6 @@ it('preserva os grupos de enema e RXHIS sem fatos enquanto há conflitos pendent
   const affected = exams.filter(exam => exam.preparo_id === preparationId)
   for (const exam of affected) {
    expect(factsForExam(exam, preparations.preparos[preparationId])).toEqual([])
-   expect(registry.facts.some(fact => fact.appliesTo.includes(exam.sigla))).toBe(false)
   }
  }
  expect(exams.find(exam => exam.sigla === 'RXHIS')!.preparo_id).toBe('rx_histerossalpingografia')

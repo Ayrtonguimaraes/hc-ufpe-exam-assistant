@@ -53,6 +53,16 @@ export function validateItems({ standard, fontes, exams, preparations, conflicts
       if (JSON.stringify(expected) !== JSON.stringify(listed)) fail(`aplicaA.exames de ${where} não corresponde à regra: lista ${listed.length}, regra ${expected.length}`)
     }
     if (item.textoProfissional !== undefined && !text(item.textoProfissional)) fail(`textoProfissional vazio: ${where}`)
+    if (item.exibicao !== undefined && !['linha', 'bloco-restricoes', 'so-quando-perguntado'].includes(item.exibicao)) fail(`exibicao inválida: ${where}`)
+    if (item.gatilho) {
+      const g = item.gatilho
+      if (!['termos', 'peso', 'idade'].includes(g.tipo)) fail(`gatilho com tipo inválido: ${where}`)
+      if (g.tipo === 'termos' && !g.termos?.length) fail(`gatilho de termos sem termos: ${where}`)
+      if (g.tipo === 'peso' && typeof g.acima !== 'number') fail(`gatilho de peso sem limite: ${where}`)
+      if (g.tipo === 'idade' && typeof g.abaixo !== 'number') fail(`gatilho de idade sem limite: ${where}`)
+      if (!item.aplicaA?.regra?.modalidade) fail(`gatilho sem modalidade em aplicaA.regra: ${where}`)
+    }
+    if (item.exibicao && item.exibicao !== 'linha' && !item.gatilho) fail(`exibição fora da resposta exige gatilho: ${where}`)
     for (const other of item.substitui ?? []) {
       const target = itens.find(i => i.id === other)
       if (!target) fail(`substitui aponta para item inexistente: ${where}/${other}`)

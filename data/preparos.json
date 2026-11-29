@@ -30,10 +30,7 @@
     },
     "us_abdômen": {
       "titulo": "Ultrassonografia de abdômen / abdômen total / superior",
-      "status": "parcial",
-      "fact_ids": [
-        "us-abdomen-fasting"
-      ]
+      "status": "parcial"
     },
     "us_pelvica_vias_urinarias": {
       "titulo": "Ultrassonografia pélvica / vias urinárias",
@@ -62,38 +59,23 @@
     },
     "rx_esofago": {
       "titulo": "Raio-X contrastado — Exame de esôfago",
-      "status": "ok",
-      "fact_ids": [
-        "rx-esofago-jejum"
-      ]
+      "status": "ok"
     },
     "rx_urografia_excretora": {
       "titulo": "Raio-X contrastado — Urografia excretora",
-      "status": "ok",
-      "fact_ids": [
-        "rx-urografia-preparo-documentado"
-      ]
+      "status": "ok"
     },
     "rx_uretrocistografia_adulto": {
       "titulo": "Raio-X contrastado — Uretrocistografia miccional (adulto)",
-      "status": "ok",
-      "fact_ids": [
-        "rx-uretrocistografia-preparo-documentado"
-      ]
+      "status": "ok"
     },
     "rx_transito_intestinal": {
       "titulo": "Raio-X contrastado — Trânsito intestinal",
-      "status": "ok",
-      "fact_ids": [
-        "rx-transito-intestinal-jejum"
-      ]
+      "status": "ok"
     },
     "rx_uretrocistografia_crianca": {
       "titulo": "Raio-X contrastado — Uretrocistografia miccional (criança)",
-      "status": "ok",
-      "fact_ids": [
-        "rx-uretrocistografia-preparo-documentado"
-      ]
+      "status": "ok"
     },
     "mamografia": {
       "titulo": "Mamografia",
@@ -120,10 +102,7 @@
     },
     "us_doppler_arterias_renais": {
       "titulo": "Ultrassonografia com Doppler de artérias renais",
-      "status": "parcial",
-      "fact_ids": [
-        "us-renal-doppler-fasting"
-      ]
+      "status": "parcial"
     },
     "mamografia_pendente": {
       "titulo": "Mamografia — associação a confirmar",

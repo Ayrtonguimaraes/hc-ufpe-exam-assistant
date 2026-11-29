@@ -175,3 +175,22 @@ O Ayrton definiu que todo uso de modelo é pelo Groq.
 - **Base, `main` publicada, 3 rodadas (`21-07-publicado`):** 47/47.
 - **Branch, local, 3 rodadas (`21-15-local`):** 47/47.
 - **Comparação resposta a resposta:** só mudaram H17 e H24 (raio-X simples), com o mesmo conteúdo, agora com fonte.
+
+## D-009 · Restrições disparadas pela pergunta também no formato único (29/11/2026)
+
+**Contexto:** depois da D-008, só restavam em `documentary-evidence.json`:
+- os 8 avisos disparados pela pergunta da pessoa: 7 restrições de RM e a alergia a contraste da TC;
+- 6 fatos que repetiam itens já existentes: jejum de US, de esôfago e de trânsito, e os avisos de urografia e uretrocistografia.
+
+| Ponto | Escolha | Motivo |
+|---|---|---|
+| Como representar o disparo | Campo `gatilho` (`termos`, `peso` acima de N kg, `idade` abaixo de N anos), com a modalidade em `aplicaA.regra` | É o mesmo mecanismo dos fatos, agora com o vocabulário do padrão e conferido pelo verificador |
+| Onde o item aparece | Campo `exibicao`. **`linha`:** alergia de TC, como antes. **`bloco-restricoes`:** peso, idade, hemocromatose e plexo, como antes. **`so-quando-perguntado`:** elastografia, implante e gestação | Mantém exatamente quando cada aviso aparecia |
+| Exame que não é feito | Campo `excluiExame` | Peso, idade e contraindicação disparados interrompem a resposta, como antes |
+| Alergia de TC | O item que já existia (`tc-contraste-reacao-previa`) ganhou o gatilho; o teste de igualdade com o fato saiu, porque não há mais duas fontes | Fim da duplicação aceita na D-004 |
+| Os 6 fatos repetidos e os `fact_ids` | Removidos | Os grupos já respondiam pelos itens |
+| `documentary-evidence.json` | Fica só com os hashes das fontes, usados pelos verificadores (`audit:evidence`, `data:check`) | Remover o arquivo mudaria scripts que a tarefa de CI (PRO-35) vai rodar |
+
+**Resultado:**
+- **Retrato dos 814 exames, contra o PR #33:** idêntico, exceto o formato da citação no alerta de idade da RM no checklist ("parágrafos 42 e 44" virou "P42 e P44").
+- **Testes:** os de restrições disparadas, peso, idade, alergia e camarão continuam passando.

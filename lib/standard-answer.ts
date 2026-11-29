@@ -37,7 +37,7 @@ export const unsourcedIndispensableDrug = (i: StandardItem) => !!i.medicamento &
 
 export function answerItems(exam: Exame): StandardItem[] {
   if (!STANDARD_GROUPS.has(exam.preparo_id)) return []
-  return standardItemsFor(exam).filter(i => (!i.condicao || i.condicao === "constipacao") && !unsourcedIndispensableDrug(i))
+  return standardItemsFor(exam).filter(i => (!i.condicao || i.condicao === "constipacao") && !unsourcedIndispensableDrug(i) && (i.exibicao ?? "linha") === "linha")
 }
 
 function cite(i: StandardItem): string {

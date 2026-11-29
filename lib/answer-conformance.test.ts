@@ -3,7 +3,6 @@ import { beforeAll, describe, expect, it } from "vitest"
 import { POST } from "@/app/api/chat/route"
 import examesData from "@/data/exames.json"
 import knownData from "@/evaluation/conferencia-excecoes.json"
-import evidence from "@/data/documentary-evidence.json"
 import { buildReport, checkReply, findingKey, ITEMS, itemSheetFindings, itemsFor, MIGRATED_GROUPS, type ExamResult, type Item } from "./answer-conformance"
 import type { Exame, Profile } from "./types"
 
@@ -90,11 +89,6 @@ describe("a conferência pega erro (respostas sabotadas)", () => {
     expect(checkReply(rm, "patient", shownDrug, { coverage: true, level: "falha" }).map(f => f.check)).toContain("remedio-sem-folha-exibido")
     const noLimits = real.replace(/\*\*Antes de vir:\*\*[\s\S]*?(?=\*\*O que levar)/, "")
     expect(checkReply(rm, "patient", noLimits, { coverage: true, level: "falha" }).map(f => f.check)).toContain("restricao-do-servico-ausente")
-  })
-  it("o texto de alergia do item e o do aviso disparado pela pergunta são iguais", () => {
-    const item = ITEMS.find(i => i.id === "tc-contraste-reacao-previa")!
-    const fact = (evidence as { facts: { id: string; text: string; textProfessional?: string }[] }).facts.find(f => f.id === "tc-contrast-allergy")!
-    expect([item.texto, item.textoProfissional]).toEqual([fact.text, fact.textProfessional])
   })
   it("um prazo que não bate com o texto aparece na coerência", () => {
     const item = ITEMS.find(i => i.id === "rx-urografia-bisacodil")!
