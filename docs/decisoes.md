@@ -126,7 +126,7 @@ Nos dois casos o chat respondia "não localizei", embora a busca no catálogo, s
 **O que ainda lê `preparos.json`, ou seja, a fonte única ainda não está completa:**
 - a instrução de chegada (`arrivalInstruction`) dos grupos sem item de chegada;
 - o checklist do internado (`registered`);
-- o contexto do caminho com Claude (`buildContext`), que ainda carrega o texto herdado da RM com contraste, com dose. Esse caminho só é usado se `CLAUDE_API_KEY` estiver configurada; não consegui verificar isso na Vercel.
+- o contexto do caminho com Claude (`buildContext`), que ainda carrega o texto herdado da RM com contraste, com dose. Esse caminho só é usado se `CLAUDE_API_KEY` estiver configurada. Em 29/11, o Ayrton confirmou que a Vercel só tem `GROQ_API_KEY`: o caminho não roda em produção, e sem a chave a rota responde pelo caminho determinístico.
 
 **Resultado medido:**
 - **Retrato dos 814 exames (`main` × branch):** fora da ressonância, tudo idêntico, inclusive todos os checklists. Nas respostas gerais de ressonância, o conteúdo é o mesmo: restrições, aviso de jejum, aviso de medicamentos, metal, gestante, chegada, acompanhante, creatinina e documentos. Ganharam fonte com página o que vem do documento geral e, para o profissional, o AGHU e a APAC na RM sem contraste.
