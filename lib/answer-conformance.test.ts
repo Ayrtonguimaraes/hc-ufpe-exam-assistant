@@ -79,6 +79,18 @@ describe("a conferência pega erro (respostas sabotadas)", () => {
     const silent = realNoFasting.replace(/\*\*Jejum:\*\* Não tenho o jejum.*\n/, "")
     expect(checkReply(noFasting, "patient", silent, { coverage: true, level: "falha" }).map(f => f.check)).toContain("aviso-de-jejum-ausente")
   })
+  it("ressonância com contraste: jejum em horas, antialérgico ao paciente e falta das restrições reprovam", async () => {
+    const rm = exames.find(e => e.sigla === "RMCAB")!
+    const real = await ask({ message: "qual o preparo?", profile: "patient", examSigla: "RMCAB" })
+    expect(checkReply(rm, "patient", real, { coverage: true, level: "falha" }).filter(f => f.level === "falha")).toEqual([])
+    const fasting = real.replace(/\*\*Jejum:\*\* o cadastro herdado.*\n/, "**Jejum:** Jejum de 4 horas.\n")
+    expect(checkReply(rm, "patient", fasting, { coverage: true, level: "falha" }).map(f => f.check)).toEqual(expect.arrayContaining(["jejum-nao-reconciliado-sem-aviso", "jejum-nao-reconciliado-exibido"]))
+    const drug = ITEMS.find(i => i.id === "rm-contraste-dexclorfeniramina")!
+    const shownDrug = real.replace("**Medicamentos:**", `- ${drug.texto}\n\n**Medicamentos:**`)
+    expect(checkReply(rm, "patient", shownDrug, { coverage: true, level: "falha" }).map(f => f.check)).toContain("remedio-sem-folha-exibido")
+    const noLimits = real.replace(/\*\*Antes de vir:\*\*[\s\S]*?(?=\*\*O que levar)/, "")
+    expect(checkReply(rm, "patient", noLimits, { coverage: true, level: "falha" }).map(f => f.check)).toContain("restricao-do-servico-ausente")
+  })
   it("o texto de alergia do item e o do aviso disparado pela pergunta são iguais", () => {
     const item = ITEMS.find(i => i.id === "tc-contraste-reacao-previa")!
     const fact = (evidence as { facts: { id: string; text: string; textProfessional?: string }[] }).facts.find(f => f.id === "tc-contrast-allergy")!

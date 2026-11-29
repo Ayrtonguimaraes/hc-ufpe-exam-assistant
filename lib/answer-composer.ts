@@ -3,7 +3,7 @@ import { inpatientFlowMarkdown } from './inpatient-checklist'
 import { normalize } from './search'
 import { arrivalInstruction } from './preparation-policy'
 import { REGION_TERMS } from './request-policy'
-import { answerItems, standardPreparation } from './standard-answer'
+import { answerItems, standardPreparation, unsourcedIndispensableDrug } from './standard-answer'
 import { standardItemsFor } from './standard-preparation'
 import { restrictionsForExams } from './service-restrictions'
 import type { Exame, PreparosFile, Profile, Source } from './types'
@@ -83,17 +83,25 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
     const conditionalDrugs = standardItemsFor(matched[0]).some(i => i.medicamento && !shownIds.has(i.id))
     // Items kept from the inherited registry have no hospital sheet behind them: say so, as the old answer did.
     const inherited = standard.inherited
+    // An indispensable medicine with no hospital sheet (e.g. the MRI antiallergic) is replaced by the medicines notice (D-007).
+    const hiddenDrugs = !specificQuestion && standardItemsFor(matched[0]).some(unsourcedIndispensableDrug)
+    // MRI with contrast: the inherited fasting conditions were never reconciled, so fasting is not stated (D-007).
+    const unreconciledFasting = !specificQuestion && matched.some(e => e.preparo_id === 'rm_contraste')
+    const serviceLimits = specificQuestion ? [] : restrictionsForExams(matched)
     const out = [
       profile === 'patient' ? `Olá! Para **${(matched.length === 1 ? matched[0].nome_usual : p.titulo).toLowerCase()}**, estas são as ${inherited === 'all' ? 'informações cadastradas' : 'orientações dos documentos do hospital'}:` : `**${p.titulo}**`,
+      unreconciledFasting ? '**Jejum:** o cadastro herdado tem condições de jejum que dependem do tipo de ressonância e ainda não foram reconciliadas. Não consigo confirmar o tempo de jejum ' + (profile === 'patient' ? 'do seu exame' : 'deste exame') + '; confirme com o setor.' : '',
       ...standard.lines,
+      hiddenDrugs ? (profile === 'patient' ? '**Medicamentos:** orientações sobre medicamentos precisam ser confirmadas com o médico ou com a UDI; não altere seu tratamento com base no chat.' : '**Medicamentos:** o cadastro cita medicamentos neste preparo. Dose e esquema precisam ser confirmados com o protocolo da UDI antes da prescrição; no paciente internado, eles precisam constar na prescrição enviada junto.') : '',
       profile === 'patient'
         ? `**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo${standard.conflict ? '; há folhas com orientações diferentes' : ''}. Confirme com o setor antes do exame${conditionalDrugs ? ', inclusive sobre medicamentos, se houver' : ''}.${inherited === 'some' ? ' Parte delas vem do cadastro herdado do projeto, sem folha do hospital localizada.' : inherited === 'all' ? ' Elas vêm do cadastro herdado do projeto, sem folha do hospital localizada.' : ''}`
         : `**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente${standard.conflict ? '; há folhas divergentes' : ''}. A dose e a classe são as da folha e da classificação proposta pela equipe.${conditionalDrugs ? ' Há orientações sobre medicamentos que dependem de condições do paciente: veja o **Checklist do internado**.' : ''}${inherited !== 'none' ? ' Os itens com fonte "cadastro de preparos herdado" não têm folha do hospital localizada.' : ''}`,
     ]
+    if (serviceLimits.length) out.push((profile === 'patient' ? '**Antes de vir:**' : '**Restrições do serviço:**') + '\n\n' + serviceLimits.map(r => `- ${evidenceText(r, profile)}`).join('\n'))
     if (profile === 'professional') out.push(matched.map(e => `${e.nome} (código: ${e.sigla})`).join('\n'))
-    if (profile === 'patient' && !specificQuestion) out.push('**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver', `**Quando chegar:** ${arrival}`)
+    if (profile === 'patient' && !specificQuestion) out.push('**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver', standard.arrival ? '' : `**Quando chegar:** ${arrival}`)
     // A question about arrival time ("com quanto tempo chego?") gets the arrival even when it is a specific question.
-    else if (/cheg|antecedencia/.test(asked)) out.push(`**Quando chegar:** ${arrival}`)
+    else if (/cheg|antecedencia/.test(asked) && !standard.arrival) out.push(`**Quando chegar:** ${arrival}`)
     out.push(contact)
     if (inpatient) out.push(inpatient)
     if (profile === 'patient') out.push('Se tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!')

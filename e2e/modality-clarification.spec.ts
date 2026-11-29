@@ -31,7 +31,8 @@ test('escolha de RM preserva crânio e não reabre jejum não reconciliado', asy
   await waitForReply(page, 1)
   await ask(page, 'Com contraste e sem sedação')
   const reply = await waitForReply(page, 2)
-  expect(reply).toContain('não foi reconciliada')
-  expect(reply).not.toMatch(/\b[48]\s*h|Polaramine/)
+  // The fasting block is what matters; "não foi reconciliada" used to come from the old "Origem da informação" line.
+  expect(reply).toMatch(/condições de jejum que dependem do tipo de ressonância e ainda não foram reconciliadas/)
+  expect(reply).not.toMatch(/\b[48]\s*h|Polaramine|dexclorfeniramina/)
   expect(reply.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()).toContain('cranio')
 })

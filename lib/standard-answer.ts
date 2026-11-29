@@ -7,7 +7,7 @@ import type { EvidenceReference, Exame, Profile } from "./types"
 /**
  * Preparation groups whose chat answer comes from data/orientacoes-preparo.json (the single standardized source):
  * the contrast X-ray sheets, ultrasound (abdomen, renal Doppler, pelvis), tomography, mammography and bone
- * densitometry. MRI still uses the documentary facts.
+ * densitometry, and MRI. The MRI service restrictions stay in the documentary facts, which fire from the question.
  */
 export const STANDARD_GROUPS = new Set([
   "rx_urografia_excretora",
@@ -23,15 +23,20 @@ export const STANDARD_GROUPS = new Set([
   "mamografia",
   "densitometria_ossea",
   "us_pelvica_vias_urinarias",
+  "rm_simples",
+  "rm_contraste",
 ])
 
 const sources = (sourcesData as { sources: Record<string, { title: string; sha256: string | null }> }).sources
 const isChild = (exam: Exame) => /pediatric|infantil|crianca/.test(normalize(exam.nome))
 
 /** Items shown in a general answer: those that depend on a patient condition stay for the professional checklist. */
+/** An indispensable medicine (class A) with no hospital sheet behind it is not shown; the answer says to confirm medicines instead (D-007). */
+export const unsourcedIndispensableDrug = (i: StandardItem) => !!i.medicamento && i.medicamento.classe === "A" && i.estado === "sem-fonte-documental"
+
 export function answerItems(exam: Exame): StandardItem[] {
   if (!STANDARD_GROUPS.has(exam.preparo_id)) return []
-  return standardItemsFor(exam).filter(i => !i.condicao || i.condicao === "constipacao")
+  return standardItemsFor(exam).filter(i => (!i.condicao || i.condicao === "constipacao") && !unsourcedIndispensableDrug(i))
 }
 
 function cite(i: StandardItem): string {
@@ -84,8 +89,9 @@ const line = (i: StandardItem, profile: Profile) => {
 export const FASTING_NOT_REGISTERED = "**Jejum:** Não tenho o jejum deste exame cadastrado. Confirme com o setor."
 export const BLADDER_NOT_REGISTERED = "Não tenho uma orientação específica sobre bexiga cadastrada para este exame. Isso não permite concluir que esse cuidado seja dispensado. Confirme com o setor."
 
-export function standardPreparation(exam: Exame, profile: Profile, asked: string): { lines: string[]; evidence: EvidenceReference[]; conflict: boolean; inherited: "none" | "some" | "all" } | null {
-  let items = answerItems(exam)
+export function standardPreparation(exam: Exame, profile: Profile, asked: string): { lines: string[]; evidence: EvidenceReference[]; conflict: boolean; inherited: "none" | "some" | "all"; arrival: boolean } | null {
+  // The patient sees only what is meant for the patient (e.g. not the AGHU/APAC request steps).
+  let items = answerItems(exam).filter(i => profile === "professional" || i.publico.includes("paciente"))
   if (!items.length) return null
   const fastingMissing = exam.modalidade === "tomografia_computadorizada" && !items.some(i => i.tipo === "jejum")
   if (/jeju/.test(asked) && !/preparo/.test(asked)) items = items.filter(i => i.tipo === "jejum")
@@ -104,8 +110,10 @@ export function standardPreparation(exam: Exame, profile: Profile, asked: string
 
   // One line per kind of instruction: the bladder appears in the general document and in the scanned sheet.
   const seen = new Set<string>()
+  const arrivalItems = items.filter(i => i.tipo === "chegada" && !/jeju|bexiga/.test(asked))
+  for (const i of arrivalItems) lines.push(`**Quando chegar:** ${line(i, profile)}`)
   const others = items
-    .filter(i => i.tipo !== "jejum" && !i.medicamento)
+    .filter(i => i.tipo !== "jejum" && i.tipo !== "chegada" && !i.medicamento)
     .sort((a, b) => Number(a.estado === "conflito-pendente") - Number(b.estado === "conflito-pendente"))
   for (const i of others) {
     if (i.tipo === "bexiga" && seen.has("bexiga")) continue
@@ -138,7 +146,7 @@ export function standardPreparation(exam: Exame, profile: Profile, asked: string
   // How much of what is shown comes from the inherited registry, without a hospital sheet (docs/decisoes.md, D-005).
   const unsourced = items.filter(i => i.estado === "sem-fonte-documental").length
   const inherited = !unsourced ? "none" : unsourced === items.length ? "all" : "some"
-  return { lines, evidence, conflict: items.some(i => i.estado === "conflito-pendente"), inherited }
+  return { lines, evidence, conflict: items.some(i => i.estado === "conflito-pendente"), inherited, arrival: arrivalItems.length > 0 }
 }
 
 const allItems = (standardData as unknown as { itens: StandardItem[] }).itens
