@@ -78,7 +78,9 @@ it('todo o catálogo preserva preparo_id e responde ao paciente sem doses, esque
  }
 })
 
-it('enema pediátrico mantém apenas o jejum herdado e encaminha a confirmação do conflito', () => {
+// D-008: no exam of the catalog uses the enema groups (the real enema answer comes from the sheets, see
+// noCatalogExamAnswer); a hypothetical exam in the group no longer has inherited text and must not invent preparation.
+it('exame hipotético do grupo de enema pediátrico não inventa preparo e encaminha a confirmação', () => {
  const exam = {
   sigla: 'test-enema-pediatrico',
   nome: 'Enema opaco pediátrico',
@@ -88,7 +90,7 @@ it('enema pediátrico mantém apenas o jejum herdado e encaminha a confirmação
   preparo_id: 'rx_enema_opaco_crianca',
  }
  const response = composeAnswer('Qual o preparo?', [exam], preparations, 'patient')!
- expect(response.reply).toContain('jejum de 6 horas')
+ expect(response.reply).toMatch(/Não tenho essa informação específica registrada/)
  expect(response.reply).toMatch(/confirme|confirmadas/i)
  expect(response.reply).not.toMatch(/não precisa realizar preparo|dispensa preparo|jejum.{0,30}12\s*(?:h|horas)|Ducolax|Dulcolax|20h|21h/i)
  expect(response.sources.flatMap(source => source.evidence ?? [])).toEqual([])

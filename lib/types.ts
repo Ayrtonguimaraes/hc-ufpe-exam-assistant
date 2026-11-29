@@ -32,29 +32,22 @@ export type EvidenceReference = {
   validation: "pending-udi"
 }
 
+/**
+ * A preparation group: metadata only. Its guidance lives in data/orientacoes-preparo.json (the single source,
+ * docs/decisoes.md D-008); `fallback` is the "not registered" message of a pending group.
+ */
 export type Preparo = {
   fact_ids?: string[]
   titulo: string
-  orientacoes: string
   status: PreparoStatus
-  observacoes?: string
   fallback?: string
-}
-
-export type FluxoRaiox = {
-  titulo: string
-  passos: string[]
-  telefone: string
 }
 
 export type PreparosFile = {
   meta: {
     orientacoes_gerais: {
-      titulo: string
-      orientacoes: string
       telefones: Record<string, string>
     }
-    fluxo_raiox?: FluxoRaiox
   }
   preparos: Record<string, Preparo>
 }

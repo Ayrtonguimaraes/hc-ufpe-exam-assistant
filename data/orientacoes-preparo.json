@@ -36,6 +36,120 @@
   },
   "itens": [
     {
+      "id": "geral-levar-documento-com-foto",
+      "aplicaA": {
+        "todos": true
+      },
+      "tipo": "levar",
+      "texto": "Documento de identificação com foto",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.orientacoes_gerais",
+        "trecho": "Levar documento de identificação com foto, Cartão do SUS, Cartão do Hospital e o pedido médico original."
+      },
+      "estado": "sem-fonte-documental",
+      "ressalva": "Orientações gerais do cadastro herdado; o documento geral (Orientações exames, P1–P13) não traz a lista do que levar nem o horário de chegada."
+    },
+    {
+      "id": "geral-levar-cartao-sus",
+      "aplicaA": {
+        "todos": true
+      },
+      "tipo": "levar",
+      "texto": "Cartão do SUS",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.orientacoes_gerais",
+        "trecho": "Levar documento de identificação com foto, Cartão do SUS, Cartão do Hospital e o pedido médico original."
+      },
+      "estado": "sem-fonte-documental",
+      "ressalva": "Orientações gerais do cadastro herdado; o documento geral (Orientações exames, P1–P13) não traz a lista do que levar nem o horário de chegada."
+    },
+    {
+      "id": "geral-levar-cartao-hospital",
+      "aplicaA": {
+        "todos": true
+      },
+      "tipo": "levar",
+      "texto": "Cartão do Hospital",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.orientacoes_gerais",
+        "trecho": "Levar documento de identificação com foto, Cartão do SUS, Cartão do Hospital e o pedido médico original."
+      },
+      "estado": "sem-fonte-documental",
+      "ressalva": "Orientações gerais do cadastro herdado; o documento geral (Orientações exames, P1–P13) não traz a lista do que levar nem o horário de chegada."
+    },
+    {
+      "id": "geral-levar-pedido-medico",
+      "aplicaA": {
+        "todos": true
+      },
+      "tipo": "levar",
+      "texto": "Pedido médico original",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.orientacoes_gerais",
+        "trecho": "Levar documento de identificação com foto, Cartão do SUS, Cartão do Hospital e o pedido médico original."
+      },
+      "estado": "sem-fonte-documental",
+      "ressalva": "Orientações gerais do cadastro herdado; o documento geral (Orientações exames, P1–P13) não traz a lista do que levar nem o horário de chegada."
+    },
+    {
+      "id": "geral-levar-exames-anteriores",
+      "aplicaA": {
+        "todos": true
+      },
+      "tipo": "levar",
+      "texto": "Exames anteriores relacionados, se houver",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.orientacoes_gerais",
+        "trecho": "Trazer exames anteriores relacionados, se houver."
+      },
+      "estado": "sem-fonte-documental",
+      "ressalva": "Orientações gerais do cadastro herdado; o documento geral (Orientações exames, P1–P13) não traz a lista do que levar nem o horário de chegada."
+    },
+    {
+      "id": "geral-chegada-30min",
+      "aplicaA": {
+        "todos": true
+      },
+      "tipo": "chegada",
+      "texto": "Chegue com 30 minutos de antecedência.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.orientacoes_gerais",
+        "trecho": "Comparecer ao Hospital das Clínicas da UFPE com 30 minutos de antecedência."
+      },
+      "estado": "sem-fonte-documental",
+      "ressalva": "Orientações gerais do cadastro herdado; o documento geral (Orientações exames, P1–P13) não traz a lista do que levar nem o horário de chegada."
+    },
+    {
       "id": "rx-uretro-norfloxacino",
       "aplicaA": {
         "exames": [
@@ -2315,6 +2429,24 @@
       "ressalva": "O formulário está em papel no setor."
     },
     {
+      "id": "densitometria-chegada-1h",
+      "aplicaA": {
+        "grupo": "densitometria_ossea"
+      },
+      "tipo": "chegada",
+      "texto": "Comparecer ao Hospital das Clínicas com uma hora de antecedência.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "densitometria_ossea",
+        "trecho": "Comparecer ao Hospital das Clínicas com uma hora de antecedência."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
       "id": "densitometria-calcio",
       "aplicaA": {
         "grupo": "densitometria_ossea"
@@ -3010,6 +3142,244 @@
         "trecho": "O paciente deve ingerir bastante líquido após o exame contrastado, salvo contraindicação ou orientação médica."
       },
       "estado": "documental-pendente-udi"
+    },
+    {
+      "id": "rx-simples-sem-preparo",
+      "aplicaA": {
+        "grupo": "radiologia_sem_preparo"
+      },
+      "tipo": "outro",
+      "texto": "Em geral não exige preparo.",
+      "publico": [
+        "paciente",
+        "medico_solicitante"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "radiologia_sem_preparo",
+        "trecho": "Em geral não exige preparo."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-simples-comparecer",
+      "aplicaA": {
+        "grupo": "radiologia_sem_preparo"
+      },
+      "tipo": "levar",
+      "texto": "Comparecer ao local na data e horário marcados com o Cartão do Hospital e a solicitação do exame.",
+      "publico": [
+        "paciente"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "radiologia_sem_preparo",
+        "trecho": "Comparecer ao local na data e horário marcados com o Cartão do Hospital e a solicitação do exame."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-simples-so-contrastados",
+      "aplicaA": {
+        "grupo": "radiologia_sem_preparo"
+      },
+      "tipo": "outro",
+      "texto": "Apenas exames de raio-X contrastados exigem preparo.",
+      "publico": [
+        "paciente",
+        "medico_solicitante"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "radiologia_sem_preparo",
+        "trecho": "Apenas exames de raio-X contrastados exigem preparo."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-simples-solicitacao-aghu",
+      "aplicaA": {
+        "grupo": "radiologia_sem_preparo"
+      },
+      "tipo": "agendamento",
+      "texto": "Solicitação obrigatória pelo AGHU.",
+      "publico": [
+        "medico_solicitante"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "orientacoes-exames",
+        "local": "P2",
+        "trecho": "Todas as solicitações de exame devem ser realizadas obrigatoriamente pelo AGHU."
+      },
+      "estado": "documental-pendente-udi"
+    },
+    {
+      "id": "rx-simples-informar-condicoes",
+      "aplicaA": {
+        "grupo": "radiologia_sem_preparo"
+      },
+      "tipo": "outro",
+      "texto": "Informar ao setor se o paciente é de isolamento (contato/respiratório), acamado/com limitação de mobilidade, em suporte de oxigênio contínuo ou obeso.",
+      "publico": [
+        "paciente",
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "orientacoes-exames",
+        "local": "P6–P11",
+        "trecho": "Deverá ser informado ao setor caso o paciente possua alguma das seguintes condições: Paciente de Isolamento ... Paciente acamado/ com limitações de mobilidade; Suporte de oxigênio contínuo; Obesidade"
+      },
+      "estado": "documental-pendente-udi"
+    },
+    {
+      "id": "rx-fluxo-01",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "1. As solicitações devem ser feitas obrigatoriamente pelo sistema AGHU.",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "1. As solicitações devem ser feitas obrigatoriamente pelo sistema AGHU."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-fluxo-02",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "2. Os técnicos em radiologia de plantão avaliam a solicitação e optam pela realização do exame in loco ou acionam o setor demandante para que o paciente vá ao setor de Diagnóstico para fazer o exame; neste caso, os técnicos em radiologia acionam o maqueiro.",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "2. Os técnicos em radiologia de plantão avaliam a solicitação e optam pela realização do exame in loco ou acionam o setor demandante para que o paciente vá ao setor de Diagnóstico para fazer o exame; neste caso, os técnicos em radiologia acionam o maqueiro."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-fluxo-03",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "3. É importante que o setor sempre avise caso o paciente tenha alguma restrição:",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "3. É importante que o setor sempre avise caso o paciente tenha alguma restrição:"
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-fluxo-04",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "3.1 Se o paciente é de isolamento — qual tipo: contato ou respiratório?",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "3.1 Se o paciente é de isolamento — qual tipo: contato ou respiratório?"
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-fluxo-05",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "3.2 Se o paciente tem limitação de mobilidade e está acamado.",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "3.2 Se o paciente tem limitação de mobilidade e está acamado."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-fluxo-06",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "3.3 Se o paciente precisa de suporte de oxigênio contínuo.",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "3.3 Se o paciente precisa de suporte de oxigênio contínuo."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-fluxo-07",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "3.4 Se o paciente é obeso.",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "3.4 Se o paciente é obeso."
+      },
+      "estado": "sem-fonte-documental"
+    },
+    {
+      "id": "rx-fluxo-08",
+      "aplicaA": {},
+      "semExameNoCatalogo": "Fluxo de solicitação e realização — Raio-X (HC-UFPE)",
+      "tipo": "agendamento",
+      "texto": "Observação: apenas os exames de raio-X contrastados exigem preparo.",
+      "publico": [
+        "medico_solicitante",
+        "enfermagem_andar"
+      ],
+      "indispensavel": false,
+      "fonte": {
+        "id": "catalogo",
+        "local": "meta.fluxo_raiox",
+        "trecho": "Observação: apenas os exames de raio-X contrastados exigem preparo."
+      },
+      "estado": "sem-fonte-documental"
     }
   ],
   "notaClassificacao": "Os campos classe, indispensavel e exigeReceita são classificação proposta pela equipe do projeto, não estão nas fontes e não foram validados pela UDI. exigeReceita indica se o medicamento exige receita para ser comprado; no paciente internado, todo medicamento de preparo precisa estar na prescrição."

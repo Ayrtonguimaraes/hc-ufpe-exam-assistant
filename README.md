@@ -30,7 +30,7 @@ Patients and clinical teams often don't know how to prepare for an imaging exam,
 2. The user types a question **or** chooses an exam in the guided picker. A picker selection sends the catalog identifier directly to the API.
 3. Deterministic policies first handle known exams, medication questions, service restrictions, ambiguities, inpatient flow and standardized preparation items.
 4. For eligible free text, Groq may interpret the question into validated fields. It does not write the answer; the catalog renderer does.
-5. Residual questions may use Claude with a strict documentary context. Missing keys, invalid model output or provider errors fall back to deterministic behavior.
+5. Everything else is answered deterministically from the data. Groq is the only language model; a missing key, invalid output or provider error keeps the deterministic answer.
 6. The reply and its evidence are returned and saved in the browser's `localStorage`.
 
 ### Knowledge base
@@ -69,9 +69,7 @@ See [Architecture and conversation data](docs/arquitetura-atual-e-dados-de-conve
 - [TypeScript](https://www.typescriptlang.org) 5.7
 
 **AI**
-- [Vercel AI SDK](https://sdk.vercel.ai) (`ai`)
-- [`@ai-sdk/anthropic`](https://sdk.vercel.ai/providers/ai-sdk-providers/anthropic) — Claude (`claude-sonnet-4-5`)
-- Groq Chat Completions API — structured question interpretation (`openai/gpt-oss-120b`)
+- Groq Chat Completions API — structured question interpretation (`openai/gpt-oss-120b`), the only language model in use. The `ai` and `@ai-sdk/anthropic` packages are still listed in `package.json` but no longer imported (removing them needs a new `pnpm-lock.yaml`).
 
 **UI & styling**
 - [Tailwind CSS](https://tailwindcss.com) 4
@@ -125,11 +123,10 @@ docs-exames-udi-aghu.md    # Source spreadsheet (exam catalog + AGHU codes)
 
 ## Getting Started
 
-Provider keys are optional. Without them, the app keeps its deterministic responses:
+The Groq key is optional. Without it, the app keeps its deterministic responses:
 
 ```bash
 # .env.local
-CLAUDE_API_KEY=your_key_here
 GROQ_API_KEY=your_key_here
 ```
 

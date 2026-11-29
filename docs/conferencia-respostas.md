@@ -72,6 +72,7 @@ Estes exames têm itens no formato único, mas o chat ainda responde pelo caminh
 
 | Grupo | Exames | Itens do formato único ausentes na resposta (por perfil) | Frases sem item |
 |---|---|---|---|
+| radiologia_sem_preparo | 191 | — | 0 |
 
 ## Coerência entre item e folha
 

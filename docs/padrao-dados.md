@@ -22,7 +22,7 @@ A lista `docs/medicamentos-preparo.md` é gerada pelo comando `npm run data:repo
 
 | Campo | Significado |
 |---|---|
-| `aplicaA` | `exames` (siglas AGHU) ou `grupo` (grupo de preparo). Exame que não está no catálogo usa `semExameNoCatalogo`. Quando a lista vem de uma regra por nome (por exemplo, "com contraste" no nome das tomografias), a regra fica em `aplicaA.regra` (`modalidade`, `nomeTodos`, `nomeNenhum`) e o verificador exige que ela produza exatamente a lista `exames` |
+| `aplicaA` | `exames` (siglas AGHU), `grupo` (grupo de preparo) ou `todos: true` (orientação geral, como o que levar e a chegada padrão). Exame que não está no catálogo, ou orientação que não é de um exame (o fluxo de solicitação de raio-X), usa `semExameNoCatalogo`. Quando a lista vem de uma regra por nome (por exemplo, "com contraste" no nome das tomografias), a regra fica em `aplicaA.regra` (`modalidade`, `nomeTodos`, `nomeNenhum`) e o verificador exige que ela produza exatamente a lista `exames` |
 | `tipo` | jejum, dieta, medicamento, suspensão de medicamento, bexiga, restrição, exame prévio, levar, chegada, agendamento ou outro |
 | `texto` | A orientação em linguagem simples, fiel à fonte |
 | `textoProfissional` | Opcional: redação para o perfil profissional quando o `texto` fala com o paciente ("se isso aconteceu com você") |
@@ -57,5 +57,6 @@ Converter para FHIR no futuro exige mapear os campos. Os nomes dos elementos FHI
 ## Estado atual (piloto)
 
 - **Cobertura:** medicamentos de todos os exames e as folhas escaneadas recebidas em 09/11, incluindo raio-X contrastado, ultrassom abdominal e biópsia pulmonar.
+- **Fonte única fechada em 29/11/2026 (D-008):** todo texto de orientação está em `orientacoes-preparo.json`. `preparos.json` guarda só os metadados de cada grupo (título, situação, mensagem de "não cadastrado", fatos) e os telefones dos setores; um teste (`lib/single-source.test.ts`) garante isso.
 - **Chat:** já lê `orientacoes-preparo.json` no raio-X contrastado, no ultrassom (abdome, Doppler renal e pélvico), na tomografia, na mamografia, na densitometria, na ressonância (desde 29/11/2026) e nas folhas de exames sem código no catálogo. As restrições do serviço de ressonância e a alergia a contraste da tomografia continuam como fatos em `documentary-evidence.json`, porque disparam avisos pela pergunta da pessoa. O fato `tc-contrast-allergy` continua em `documentary-evidence.json` porque dispara o aviso quando a pessoa conta a alergia; um teste exige que o texto dele seja igual ao do item `tc-contraste-reacao-previa`.
 - **Validação:** nenhum item está validado pela UDI.

@@ -1,26 +1,11 @@
 import { evidenceText, factsForExam } from './documentary-evidence'
 import { inpatientFlowMarkdown } from './inpatient-checklist'
 import { normalize } from './search'
-import { arrivalInstruction } from './preparation-policy'
 import { REGION_TERMS } from './request-policy'
 import { answerItems, standardPreparation, unsourcedIndispensableDrug } from './standard-answer'
-import { standardItemsFor } from './standard-preparation'
+import { defaultArrival, standardItemsFor, whatToBringBlock } from './standard-preparation'
 import { restrictionsForExams } from './service-restrictions'
 import type { Exame, PreparosFile, Profile, Source } from './types'
-
-const medication = /medica[cç]|comprimido|gotas|\bmg\b|tomar|utilizar luftal|simeticona|polaramine|norfloxacino|suspens|suspend|analg[eé]sico|antiespasm|buscop/i
-// "Não utilizar medicações sobre a pele" forbids a use; it is not a dose or schedule, so the patient must see it.
-const prohibition = /^n[aã]o (utilizar|usar|aplicar|passar)\b/i
-const dose = /comprimido|gotas|\bmg\b|tomar/i
-const isMedicationInstruction = (s: string) => medication.test(s) && !(prohibition.test(s.trim()) && !dose.test(s))
-const sentencesOf = (text: string) => text.split(/(?<=[.;])\s+/)
-export function safeSentences(text: string) {
-  return sentencesOf(text).filter(s => !isMedicationInstruction(s))
-}
-/** True when the inherited text had a medication instruction that the answer withheld. */
-export function withheldMedication(text: string) {
-  return sentencesOf(text).some(isMedicationInstruction)
-}
 
 /** Professional answers for CT, MRI and US carry the documented inpatient flow, which the patient answer does not need. */
 export function inpatientBlock(exams: Exame[]): string {
@@ -77,7 +62,7 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   const standard = sameItems ? standardPreparation(matched[0], profile, asked) : null
   if (standard) {
     for (const source of sources) { source.evidence = standard.evidence; source.evidenceStatus = 'documentary-only' }
-    const arrival = arrivalInstruction([p.orientacoes])
+    const arrival = defaultArrival()
     // Medicines that depend on the patient (e.g. metformin, antiallergic) stay out of the general answer: say they exist.
     const shownIds = new Set(answerItems(matched[0]).map(i => i.id))
     const conditionalDrugs = standardItemsFor(matched[0]).some(i => i.medicamento && !shownIds.has(i.id))
@@ -99,7 +84,7 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
     ]
     if (serviceLimits.length) out.push((profile === 'patient' ? '**Antes de vir:**' : '**Restrições do serviço:**') + '\n\n' + serviceLimits.map(r => `- ${evidenceText(r, profile)}`).join('\n'))
     if (profile === 'professional') out.push(matched.map(e => `${e.nome} (código: ${e.sigla})`).join('\n'))
-    if (profile === 'patient' && !specificQuestion) out.push('**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver', standard.arrival ? '' : `**Quando chegar:** ${arrival}`)
+    if (profile === 'patient' && !specificQuestion) out.push(whatToBringBlock(), standard.arrival ? '' : `**Quando chegar:** ${arrival}`)
     // A question about arrival time ("com quanto tempo chego?") gets the arrival even when it is a specific question.
     else if (/cheg|antecedencia/.test(asked) && !standard.arrival) out.push(`**Quando chegar:** ${arrival}`)
     out.push(contact)
@@ -111,10 +96,8 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   let usedFacts = factSets[0] ?? []
   // RM com contraste: as condições de jejum do cadastro herdado não foram reconciliadas; as demais instruções não medicamentosas podem ser mostradas.
   const mriContrast = matched.some(e => e.preparo_id === 'rm_contraste')
-  // A group registered as "ok" keeps its inherited instructions for exams that no documentary fact covers
-  // (e.g. the other exams of the esophagus group, whose fact applies only to RXESO).
-  const keepInherited = documented && p.status === 'ok' && !usedFacts.length
-  let sentences = documented ? [...usedFacts.map(f => evidenceText(f, profile)), ...(keepInherited ? safeSentences(p.orientacoes) : [])] : safeSentences(p.orientacoes)
+  // Every preparation text now lives in the standardized items; this path only shows documentary facts (D-008).
+  let sentences = usedFacts.map(f => evidenceText(f, profile))
   if (mriContrast) sentences = sentences.filter(s => !/jeju/i.test(s))
   if (specificQuestion) {
     sentences = sentences.filter(s => (/jeju/.test(asked) && /jeju/i.test(s)) || (/bexiga/.test(asked) && /bexiga/i.test(s)) || (/cheg|antecedencia/.test(asked) && /antecedencia|chegar|comparecer/i.test(normalize(s))))
@@ -126,14 +109,12 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
     source.evidence = factSets[i].filter(f => usedFacts.some(used => used.factId === f.factId))
     source.evidenceStatus = source.evidence.length ? 'documentary-only' : 'legacy-untraced'
   })
-  const arrival = arrivalInstruction([p.orientacoes])
+  const arrival = defaultArrival()
   if (/cheg|antecedencia/.test(asked) && !sentences.some(s => /antecedencia|chegar ao servico/.test(normalize(s)))) sentences.push(arrival)
   if (!sentences.length) sentences.push(/bexiga/.test(asked) ? 'Não tenho uma orientação específica sobre bexiga cadastrada para este exame. Isso não permite concluir que esse cuidado seja dispensado. Confirme com o setor.' : 'Não tenho essa informação específica registrada. Confirme com o setor.')
   if (profile === 'patient') sentences = sentences.filter(s => !/aghu|apac|ubs|secretaria de saude/i.test(normalize(s)))
   const blocks = [profile === 'patient' ? `Olá! Para **${(matched.length === 1 ? matched[0].nome_usual : p.titulo).toLowerCase()}**, estas são as informações cadastradas:` : `**${p.titulo}**`, sentences.map(s => /antecedencia|chegar ao servico/i.test(normalize(s)) ? `**Quando chegar:** ${s.replace(/^Comparecer/, 'Compareça')}` : /jejum/i.test(s) ? `**Jejum:** ${s}` : `- ${s}`).join('\n\n')]
   if (mriContrast && !specificQuestion) blocks.splice(1, 0, '**Jejum:** o cadastro herdado tem condições de jejum que dependem do tipo de ressonância e ainda não foram reconciliadas. Não consigo confirmar o tempo de jejum ' + (profile === 'patient' ? 'do seu exame' : 'deste exame') + '; confirme com o setor.')
-  if (!documented && !specificQuestion && p.observacoes) blocks.push(safeSentences(p.observacoes).filter(s => profile !== 'patient' || !/aghu|apac|ubs|secretaria de saude/.test(normalize(s))).join(' '))
-  if (withheldMedication(p.orientacoes + ' ' + (p.observacoes ?? '')) && !specificQuestion) blocks.push(profile === 'patient' ? '**Medicamentos:** orientações sobre medicamentos precisam ser confirmadas com o médico ou com a UDI; não altere seu tratamento com base no chat.' : '**Medicamentos:** o cadastro cita medicamentos neste preparo. Dose e esquema precisam ser confirmados com o protocolo da UDI antes da prescrição; no paciente internado, eles precisam constar na prescrição enviada junto.')
   if (documented) blocks.push(profile === 'patient' ? '**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.' : '**Situação da informação:** trechos localizados no documento recebido, com validação da UDI pendente. Estas informações são parciais; confirme o preparo completo com o setor, inclusive orientações adicionais e sobre medicamentos, quando houver.')
   else if (p.status === 'parcial') blocks.push('O cadastro é parcial. Confirme com o setor as orientações não registradas.')
   else blocks.push('**Origem da informação:** cadastro herdado do projeto; a fonte documental deste conteúdo ainda não foi reconciliada.')
@@ -141,7 +122,7 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   if (serviceLimits.length) blocks.push((profile === 'patient' ? '**Antes de vir:**' : '**Restrições do serviço:**') + '\n\n' + serviceLimits.map(r => `- ${evidenceText(r, profile)}`).join('\n'))
   if (profile === 'professional') blocks.push(matched.map(e => `${e.nome} (código: ${e.sigla})`).join('\n'))
   if (profile === 'patient') {
-    blocks.push('**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver')
+    blocks.push(whatToBringBlock())
     if (!sentences.some(s => /antecedencia|chegar ao servico/i.test(normalize(s)))) blocks.push(`**Quando chegar:** ${arrival}`)
   }
   blocks.push(contact)
