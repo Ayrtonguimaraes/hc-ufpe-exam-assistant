@@ -5,7 +5,7 @@ import preparosData from "@/data/preparos.json"
 import { searchExames, normalize, examTargetQuery, examModalityChoices } from "@/lib/search"
 import { stemQuery } from "@/lib/stem"
 import { asksMedicationDecision, medicationReferral } from "@/lib/medication-policy"
-import { deterministicIntent, wantsListaRaiox } from "@/lib/request-policy"
+import { deterministicIntent, REGION_TERMS, wantsListaRaiox } from "@/lib/request-policy"
 import { parseFilter, classifyPreparo } from "@/lib/aggregate"
 import { restrictionsForQuestion, excludesExam } from "@/lib/service-restrictions"
 import { evidenceText } from "@/lib/documentary-evidence"
@@ -157,6 +157,13 @@ function buildResponse(
     }
   }
 
+  // CT or MRI named without a body region ("tomografia com sedação, quanto tempo de jejum?"): ask the region, as the
+  // model path does, instead of "not found" (docs/decisoes.md, D-006).
+  const asked = normalize(conversationQuery(message, history))
+  if (matched.length === 0 && !forced && /\b(tomografia|angiotomografia|tc|ressonancia|angiorressonancia|rm)\b/.test(asked) && !REGION_TERMS.test(asked)) return {
+    reply: `Para identificar o exame, preciso saber a região do corpo que consta no pedido (por exemplo: abdome, tórax, crânio, coluna ou joelho). Se tiver o pedido em mãos, pode copiar o nome do exame aqui.\n\n**Contato do setor:** ${geral.telefones.tomografia_ressonancia}.`,
+    sources: [],
+  }
   if (matched.length === 0) {
     const reply =
       profile === "professional"
@@ -187,6 +194,11 @@ function inpatientReply(message: string, history: ChatMessage[], matched: Exame[
     return { reply: [intro, ...flows, "**Preparo do exame**", body, tail].join("\n\n"), sources: [...sources, ...composed.sources] }
   }
   return { reply: [intro, ...flows, tail].join("\n\n"), sources }
+}
+
+/** The catalog found no exam for the question (the two "not found" answers above). */
+export function isExamNotFoundReply(reply: string): boolean {
+  return /Não consegui identificar o exame na sua solicitação|Não localizei um exame compatível com o nome e os atributos informados/.test(reply)
 }
 
 /** Keep the conversational tone independent of factual response construction. */

@@ -12,7 +12,7 @@ import {
   buildListContext,
 } from "@/lib/aggregate"
 import { prettifyExamName } from "@/lib/exam-options"
-import { generateMockResponse } from "@/lib/mock-response"
+import { generateMockResponse, isExamNotFoundReply } from "@/lib/mock-response"
 import { explicitlyNoPreparation } from "@/lib/preparation-policy"
 import { asksMedicationDecision } from "@/lib/medication-policy"
 import { deterministicIntent, wantsListaRaiox } from "@/lib/request-policy"
@@ -270,7 +270,10 @@ export async function POST(req: Request) {
       const result = interpretation ? answerFromInterpretation(interpretation, profile, history, message) : null
       // The user wrote a technical exam name (e.g. "uretrocistografia") and the model's answer is about an exam without it
       // (it had translated the name into "vias urinárias"): ignore the model and let the catalog search answer.
-      if (result && !answerDropsNamedTerm(message, result.sources, exames)) return Response.json({ ...result, mocked: true, reason: "llm-interpretation", interpretation })
+      // The model's reading found no exam, but the catalog search on the conversation does (e.g. "tomografia de abdome"
+      // read as "abdome total", a name no CT has; or a short "pediátrica" after a clarification): the catalog answers.
+      const modelLostExam = !!result && isExamNotFoundReply(result.reply) && resolveExames(message, history).length > 0
+      if (result && !modelLostExam && !answerDropsNamedTerm(message, result.sources, exames)) return Response.json({ ...result, mocked: true, reason: "llm-interpretation", interpretation })
     }
 
     if (asksMedicationDecision(message) || restrictionsForQuestion(message, resolveExames(message, history)).length || deterministicIntent(message) || (!wantsAggregateList(message) && examModalityChoices(conversationQuery(message, history), exames).length > 0)) {

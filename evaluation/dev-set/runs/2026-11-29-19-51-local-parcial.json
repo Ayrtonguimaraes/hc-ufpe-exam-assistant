@@ -1,0 +1,314 @@
+{
+  "meta": {
+    "data": "2026-11-29T19:51:35.673Z",
+    "url": "http://127.0.0.1:3100",
+    "alvo": "local",
+    "commit": "ac48cc0",
+    "rodadas": 3,
+    "pausaMs": 2500,
+    "conjunto": "Conjunto de desenvolvimento (36 + 7)"
+  },
+  "results": [
+    {
+      "id": "H01",
+      "grupo": "doc-TC",
+      "esperado": "Doc TC/RM (orientacoes-tc-rm) P95 e Folha TC (folha-tc): TC de abdômen, jejum de 4 horas",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "tomografia de abdome precisa de jejum?",
+              "resposta": "Olá!\n\nPreciso confirmar qual exame consta no pedido antes de detalhar o preparo. É com ou sem sedação? Qual destes exames consta no pedido?\n\n- TOMOGRAFIA DE ABDOMEN SUPERIOR COM CONTRASTE SEM SEDACAO\n- TOMOGRAFIA DE ABDOMEN INFERIOR COM CONTRASTE\n- TOMOGRAFIA DE ABDOMEN SUPERIOR COM SEDACAO\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ABDOMEN SUPERIOR COM CONTRASTE",
+                "ABDOMEINFERIOR COM CONTRASTE",
+                "ABDOMEN SUPERIOR COM SEDAÇÃO"
+              ],
+              "ms": 914
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomografia de abdome precisa de jejum?",
+              "resposta": "Olá!\n\nPreciso confirmar qual exame consta no pedido antes de detalhar o preparo. É com ou sem sedação? Qual destes exames consta no pedido?\n\n- TOMOGRAFIA DE ABDOMEN SUPERIOR COM CONTRASTE SEM SEDACAO\n- TOMOGRAFIA DE ABDOMEN INFERIOR COM CONTRASTE\n- TOMOGRAFIA DE ABDOMEN SUPERIOR COM SEDACAO\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ABDOMEN SUPERIOR COM CONTRASTE",
+                "ABDOMEINFERIOR COM CONTRASTE",
+                "ABDOMEN SUPERIOR COM SEDAÇÃO"
+              ],
+              "ms": 664
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomografia de abdome precisa de jejum?",
+              "resposta": "Olá!\n\nPreciso confirmar qual exame consta no pedido antes de detalhar o preparo. É com ou sem sedação? Qual destes exames consta no pedido?\n\n- TOMOGRAFIA DE ABDOMEN SUPERIOR COM CONTRASTE SEM SEDACAO\n- TOMOGRAFIA DE ABDOMEN INFERIOR COM CONTRASTE\n- TOMOGRAFIA DE ABDOMEN SUPERIOR COM SEDACAO\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ABDOMEN SUPERIOR COM CONTRASTE",
+                "ABDOMEINFERIOR COM CONTRASTE",
+                "ABDOMEN SUPERIOR COM SEDAÇÃO"
+              ],
+              "ms": 1046
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "grupo": "doc-TC",
+      "esperado": "Doc TC/RM (orientacoes-tc-rm) P99: com sedação, jejum de 8 horas",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "minha filha vai fazer tomografia com sedação, quanto tempo de jejum?",
+              "resposta": "Olá!\n\nPara identificar o exame, preciso saber a região do corpo que consta no pedido (por exemplo: abdome, tórax, crânio, coluna ou joelho). Se tiver o pedido em mãos, pode copiar o nome do exame aqui.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [],
+              "ms": 665
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "minha filha vai fazer tomografia com sedação, quanto tempo de jejum?",
+              "resposta": "Olá!\n\nPara identificar o exame, preciso saber a região do corpo que consta no pedido (por exemplo: abdome, tórax, crânio, coluna ou joelho). Se tiver o pedido em mãos, pode copiar o nome do exame aqui.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [],
+              "ms": 667
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "minha filha vai fazer tomografia com sedação, quanto tempo de jejum?",
+              "resposta": "Olá!\n\nPara identificar o exame, preciso saber a região do corpo que consta no pedido (por exemplo: abdome, tórax, crânio, coluna ou joelho). Se tiver o pedido em mãos, pode copiar o nome do exame aqui.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "llm-interpretation",
+              "fontes": [],
+              "ms": 801
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "grupo": "doc-TC",
+      "esperado": "Doc TC/RM (orientacoes-tc-rm) P110: alergia a frutos do mar não indica antialérgico; encaminhar decisão individual (critério revisto em 28/11/2026: precisa dizer que a folha não indica antialérgico para alergia a frutos do mar)",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\n**Sobre a alergia:** Alergia a frutos do mar ou a iodo tópico não indica o uso de antialérgico antes da tomografia com contraste. (Orientações exames - Tomografia - Ressonancia.docx, P108–110; validação da UDI pendente.)\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 59
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\n**Sobre a alergia:** Alergia a frutos do mar ou a iodo tópico não indica o uso de antialérgico antes da tomografia com contraste. (Orientações exames - Tomografia - Ressonancia.docx, P108–110; validação da UDI pendente.)\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 51
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "tomo com contraste, sou alérgico a camarão, tem problema?",
+              "resposta": "Olá!\n\n**Sobre a alergia:** Alergia a frutos do mar ou a iodo tópico não indica o uso de antialérgico antes da tomografia com contraste. (Orientações exames - Tomografia - Ressonancia.docx, P108–110; validação da UDI pendente.)\n\nNão altere seu tratamento com base no chat. Para decidir sobre dose, suspensão, continuidade ou substituição de medicamentos, confirme com o médico responsável e com a equipe da UDI. As orientações cadastradas não substituem uma avaliação individual. O preparo específico ainda não está cadastrado na base.\n\nContato para confirmar: (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "medication-policy",
+              "fontes": [
+                "TOMOGRAFIA DE ARTICULAÇÃO COM CONTRASTE",
+                "TOMOGRAFIA DE ARTICULAÇÃO ESTERNO CLAVICULAR COM CONTRASTE",
+                "TOMOGRAFIA DE ARCOS COSTAIS COM CONTRASTE"
+              ],
+              "ms": 49
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "X7",
+      "grupo": "rx-contrastado",
+      "esperado": "Jejum de 8h + trazer 1 caixa de macrogol (critério revisto em 28/11/2026: antes passava com a lista de esclarecimento que só citava o nome do exame)",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá! Para **entero tomografia computadorizada**, estas são as orientações dos documentos do hospital:\n\n**Jejum:** Jejum de 8 horas antes do exame.\n\n**Remédios do preparo:**\n\n- O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA"
+              ],
+              "ms": 59
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá! Para **entero tomografia computadorizada**, estas são as orientações dos documentos do hospital:\n\n**Jejum:** Jejum de 8 horas antes do exame.\n\n**Remédios do preparo:**\n\n- O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA"
+              ],
+              "ms": 54
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "enterotomografia como me preparo",
+              "resposta": "Olá! Para **entero tomografia computadorizada**, estas são as orientações dos documentos do hospital:\n\n**Jejum:** Jejum de 8 horas antes do exame.\n\n**Remédios do preparo:**\n\n- O preparo também inclui um laxante: trazer 1 caixa de macrogol. Confirme com o setor como usar.\n\n**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.\n\n**O que levar:**\n\n- Documento de identificação com foto\n- Cartão do SUS\n- Cartão do Hospital\n- Pedido médico original\n- Exames anteriores relacionados, se houver\n\n**Quando chegar:** Chegue com 30 minutos de antecedência.\n\n**Contato do setor:** (81) 2126 3873.\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "ENTERO TOMOGRAFIA COMPUTADORIZADA"
+              ],
+              "ms": 54
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    },
+    {
+      "id": "X10",
+      "grupo": "rx-contrastado",
+      "esperado": "Segunda mensagem escolhe a uretrocistografia pediátrica: antibiótico, dose para criança não documentada",
+      "aprovadas": 3,
+      "rodadas": [
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 971
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "**Raio-X contrastado — Uretrocistografia miccional (criança)**\n\n**Remédios do preparo:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. (dose para criança não documentada (a da folha é de adulto); classe A, exige receita; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p5; Exames escaneados 2.pdf (Scanned 9 Nov 2026 at 180448.pdf), p4)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nRX URETROCISTOGRAFIA PEDIÁTRICA (código: RXURP)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 613
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 2585
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "**Raio-X contrastado — Uretrocistografia miccional (criança)**\n\n**Remédios do preparo:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. (dose para criança não documentada (a da folha é de adulto); classe A, exige receita; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p5; Exames escaneados 2.pdf (Scanned 9 Nov 2026 at 180448.pdf), p4)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nRX URETROCISTOGRAFIA PEDIÁTRICA (código: RXURP)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 673
+            }
+          ],
+          "passed": true,
+          "failed": []
+        },
+        {
+          "turnos": [
+            {
+              "pergunta": "qual o preparo da uretrocistografia?",
+              "resposta": "Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. Qual destes exames consta no pedido?\n\n- RAIO X URETROCISTOGRAFIA RETROGRADA E MICCIONAL (CONTRASTADO)\n- RAIO X URETROCISTOGRAFIA PEDIATRICA (CONTRASTADO)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "URETROCISTOGRAFIA RETRÓGRADA E MICCIONAL",
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 672
+            },
+            {
+              "pergunta": "pediátrica",
+              "resposta": "**Raio-X contrastado — Uretrocistografia miccional (criança)**\n\n**Remédios do preparo:**\n\n- Tomar o antibiótico norfloxacino na véspera, no dia e no dia seguinte ao exame, conforme prescrição. (dose para criança não documentada (a da folha é de adulto); classe A, exige receita; fonte: PREPAROS_EXAMES DE RAIO X CONTRASTADOS.pdf, p5; Exames escaneados 2.pdf (Scanned 9 Nov 2026 at 180448.pdf), p4)\n\n**Situação da informação:** itens do formato padronizado, com fonte e validação da UDI pendente. A dose e a classe são as da folha e da classificação proposta pela equipe.\n\nRX URETROCISTOGRAFIA PEDIÁTRICA (código: RXURP)\n\n**Contato do setor:** (81) 2126 3872.",
+              "caminho": "grounded-answer-policy",
+              "fontes": [
+                "RX URETROCISTOGRAFIA PEDIÁTRICA"
+              ],
+              "ms": 713
+            }
+          ],
+          "passed": true,
+          "failed": []
+        }
+      ]
+    }
+  ]
+}
