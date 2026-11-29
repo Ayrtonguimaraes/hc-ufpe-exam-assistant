@@ -142,3 +142,36 @@ Nos dois casos o chat respondia "não localizei", embora a busca no catálogo, s
 - **Branch, servidor local, 3 rodadas (`20-27-local`):** 46/47. A falha é de infraestrutura: na primeira chamada depois de recompilar, o servidor devolveu uma página HTML. A pergunta passou nas outras duas rodadas.
 - **Comparação resposta a resposta:** só a H32 mudou numa rodada, por variação do modelo (classificou a pergunta como "preparo" e não "bexiga"), num ultrassom que este PR não toca.
 - **Outros:** avaliação fallback em 33/40; e2e de RM passando.
+
+## D-008 · Fonte única fechada; o Groq é o único modelo (29/11/2026)
+
+**Contexto:** depois da ressonância, ainda liam texto de `preparos.json`:
+- o caminho com Claude (`buildContext`), que não rodava, porque a Vercel só tem `GROQ_API_KEY`;
+- o "o que levar" e a chegada padrão;
+- a chegada de 1 hora da densitometria;
+- o raio-X simples (191 exames);
+- o fluxo de solicitação de raio-X;
+- o checklist do internado (`registered`).
+
+O Ayrton definiu que todo uso de modelo é pelo Groq.
+
+| Ponto | Escolha | Motivo |
+|---|---|---|
+| Caminho com Claude | Removido da rota; sem a chave, o site já respondia pelo caminho determinístico | Um único modelo, e só para interpretar a pergunta. Os pacotes `ai` e `@ai-sdk/anthropic` continuam no `package.json`: tirá-los exige um novo `pnpm-lock.yaml`, risco desnecessário na véspera da entrega |
+| "O que levar" e chegada padrão | Itens com `aplicaA: { todos: true }`, marcados como cadastro herdado | O documento geral (P1–P13) não traz essa lista nem o horário; estavam escritos direto no código e em `preparos.json` |
+| Raio-X simples | Itens do grupo; AGHU (P2) e as condições para avisar ao setor (P6–P11) com fonte; o resto como cadastro herdado | Mesmo conteúdo, agora com origem |
+| Fluxo de solicitação de raio-X | Itens `rx-fluxo-*`, em ordem, com `semExameNoCatalogo` (não é de um exame) | Era texto de orientação fora do formato |
+| Checklist do internado | Deixou de ler frases do cadastro antigo; lê só itens e fatos | Todos os grupos com preparo têm itens. Efeito: sumiu da mamografia uma linha errada que mandava "prescrever" a proibição de usar remédio na pele |
+| `preparos.json` | Só metadados dos grupos e telefones | Um teste impede que texto de orientação volte para lá |
+
+**O que ainda não está no formato único:** as restrições de RM e a alergia a contraste da TC, que são fatos disparados pela pergunta da pessoa (`documentary-evidence.json`). Levá-las é o próximo passo, se houver tempo.
+
+**Resultado medido:**
+- **Retrato dos 814 exames, `main` × branch:** mudaram só o raio-X simples (mesmo conteúdo, agora com fonte), a posição da chegada da densitometria e a linha errada do checklist da mamografia. O fluxo de raio-X e a retirada do texto antigo não mudaram nenhuma resposta.
+- **Testes:** 243 de lógica.
+- **Avaliação fallback:** 33/40.
+
+**Modelo real, mesmo dia (29/11):**
+- **Base, `main` publicada, 3 rodadas (`21-07-publicado`):** 47/47.
+- **Branch, local, 3 rodadas (`21-15-local`):** 47/47.
+- **Comparação resposta a resposta:** só mudaram H17 e H24 (raio-X simples), com o mesmo conteúdo, agora com fonte.
