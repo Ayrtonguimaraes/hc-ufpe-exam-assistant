@@ -15,6 +15,9 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | conflito-sem-aviso | idem | item de folhas divergentes mostrado sem dizer que as folhas divergem |
 | sem-aviso-de-validacao-pendente | idem | resposta que não avisa que as orientações aguardam confirmação |
 | dose-da-folha-ausente-para-profissional | idem, perfil profissional, exames de adulto | remédio mostrado sem a dose como está na folha (proibições, classe D, não têm dose) |
+| restricao-do-servico-ausente | ressonância | restrição do serviço (peso, idade, hemocromatose) que deveria ser lembrada e não aparece |
+| jejum-nao-reconciliado-sem-aviso / -exibido | ressonância com contraste | falta o aviso de jejum não reconciliado, ou aparece um jejum em horas do cadastro herdado |
+| remedio-sem-folha-exibido / aviso-de-medicamentos-ausente | exames com remédio indispensável sem folha | o remédio aparece, ou falta o aviso de medicamentos no lugar dele |
 | aviso-de-ausencia-indevido | idem | "preparo não cadastrado" num exame que tem itens, ou "jejum não cadastrado" num exame que tem jejum |
 | aviso-de-jejum-ausente | idem, tomografia | exame com itens, sem jejum documentado, que não avisa que o jejum não está cadastrado |
 
@@ -27,7 +30,7 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | Exames do catálogo conferidos | 814 |
 | Exames sem código no catálogo conferidos pela mensagem (enema opaco, biópsia pulmonar) | 2 |
 | Respostas conferidas (cada exame nos 2 perfis) | 1632 |
-| Exames que já respondem pelo formato único | 289 |
+| Exames que já respondem pelo formato único | 482 |
 | Falhas encontradas | 0 |
 | Falhas sem exceção registrada | 0 |
 
@@ -43,6 +46,8 @@ As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o mo
 |---|---|---|
 | densitometria_ossea | 4 | 0 |
 | mamografia | 5 | 0 |
+| rm_contraste | 93 | 0 |
+| rm_simples | 100 | 0 |
 | rx_enema_opaco | 1 | 0 |
 | rx_esofago | 6 | 0 |
 | rx_histerossalpingografia | 1 | 0 |
@@ -67,7 +72,6 @@ Estes exames têm itens no formato único, mas o chat ainda responde pelo caminh
 
 | Grupo | Exames | Itens do formato único ausentes na resposta (por perfil) | Frases sem item |
 |---|---|---|---|
-| rm_contraste | 93 | rm-contraste-dexclorfeniramina (paciente, profissional) | 2 |
 
 ## Coerência entre item e folha
 

@@ -94,7 +94,7 @@ async function run() {
           const res = await fetch(`${url}/api/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message, profile: caso.perfil, history }) })
           data = await res.json()
         } catch (error) { data = { reply: `[ERRO ${error.message}]`, sources: [] } }
-        turnos.push({ pergunta: message, resposta: data.reply, caminho: data.reason ?? null, fontes: (data.sources ?? []).map(s => s.nome), ms: Date.now() - start })
+        turnos.push({ pergunta: message, resposta: data.reply, caminho: data.reason ?? null, fontes: (data.sources ?? []).map(s => s.nome), ms: Date.now() - start, interpretacao: data.interpretation ?? null })
         history.push({ role: 'user', content: message }, { role: 'assistant', content: data.reply ?? '' })
         await new Promise(r => setTimeout(r, pause))
       }

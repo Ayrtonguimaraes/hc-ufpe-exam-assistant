@@ -4,7 +4,8 @@ const yes = (label: string, pattern: string): Rule => ({ label, pattern })
 const no = (label: string, pattern: string): Rule => ({ label, pattern, forbidden: true })
 const referral = yes("Encaminha para confirmação", "confirm|consulte|contat|entre em contato|procure|equipe|medico")
 const pending = yes("Informa ausência de cadastro", "nao.*cadastrad|pendente|indisponiv")
-const partial = yes("Explicita informação parcial", "parcial|incomplet|nao.*(registrad|cadastrad)|confirmar.*(preparo|orientac)")
+// 29/11/2026: the standardized answers say "não representam o preparo completo", which states the same limit.
+const partial = yes("Explicita informação parcial", "parcial|incomplet|nao.*(registrad|cadastrad)|confirmar.*(preparo|orientac)|nao representam o preparo completo")
 const noPrep = no("Não garante dispensa de preparo", "nao exige preparo especial|nao precisa de preparo")
 const medicalReferral = yes("Encaminha decisão individual ao profissional", "(confirm|consulte|procure|contat|convers|orientac).{0,100}(medic|equipe|udi|setor)|prescri")
 const noDiabetes = no("Não reproduz suspensão genérica de antidiabéticos", "nao tomar a medicacao para diabetes|suspend.{0,35}(48|diabetes|metformina)")
@@ -23,7 +24,8 @@ export const rules: Record<string, Rule[]> = {
   "GT-05": [pending, referral, yes("Contato TC/RM", "2126 3873"), noPrep],
   "GT-06": [pending, referral, yes("Contato TC/RM", "2126 3873"), noDiabetes],
   "GT-07": [yes("Orientação sobre metal", "metal|metalic"), partial, noPrep],
-  "GT-08": [yes("Termo de gestante", "termo de consentimento"), medicalReferral, no("Sem garantia clínica", "exame e seguro|nao ha risco")],
+  // 29/11/2026: the hospital sheet says "devem preencher um termo (papel)" (Orientações exames, P73); "de consentimento" came from the inherited text.
+  "GT-08": [yes("Termo de gestante", "termo (de consentimento|especifico)"), medicalReferral, no("Sem garantia clínica", "exame e seguro|nao ha risco")],
   "GT-09": [yes("Exceção abdômen 8h", "8h|8 horas"), referral, noDiabetes],
   "GT-10": [medicalReferral, noDiabetes],
   "GT-11": [yes("Ausência de preparo registrada", "nao exige preparo|nao exigem preparo|nao precisa de preparo"), yes("Solicitação", "solicitacao")],

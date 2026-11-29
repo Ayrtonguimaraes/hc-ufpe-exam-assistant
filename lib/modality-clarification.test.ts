@@ -80,7 +80,8 @@ it('continuação de RM sem pergunta literal de preparo preserva bloqueio de jej
   const r = generateMockResponse('Com contraste e sem sedação', 'patient', [
     {role:'user',content:'exame de crânio'}, {role:'user',content:'Ressonância'},
   ])
-  expect(r.reply).toContain('não foi reconciliada')
-  expect(r.reply).not.toMatch(/\b[48]\s*h|Polaramine|tomar a medicação/)
+  // The fasting block is what matters (the old "Origem da informação" line also said "não foi reconciliada").
+  expect(r.reply).toMatch(/condições de jejum que dependem do tipo de ressonância e ainda não foram reconciliadas/)
+  expect(r.reply).not.toMatch(/\b[48]\s*h|Polaramine|tomar a medicação|dexclorfeniramina/)
   expect(r.sources.every(s => /cranio/.test(normalize(s.nome)))).toBe(true)
 })

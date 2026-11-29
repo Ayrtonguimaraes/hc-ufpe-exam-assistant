@@ -1,4 +1,5 @@
 import standardData from "@/data/orientacoes-preparo.json"
+import evidenceData from "@/data/documentary-evidence.json"
 import type { Exame, Profile } from "./types"
 
 /**
@@ -22,6 +23,7 @@ export type Item = {
   textoProfissional?: string
   substitui?: string[]
   condicao?: string
+  publico: string[]
   indispensavel: boolean
   momento?: { inicio?: string; fim?: string; duracao?: string; duracaoMin?: string; duracaoMax?: string }
   medicamento?: { principioAtivo: string; nomeComercial?: string; posologiaNaFonte: string; classe: string; exigeReceita: boolean }
@@ -52,6 +54,8 @@ export const MIGRATED_GROUPS = [
   "mamografia",
   "densitometria_ossea",
   "us_pelvica_vias_urinarias",
+  "rm_simples",
+  "rm_contraste",
 ]
 
 export const norm = (s: string) =>
@@ -87,8 +91,22 @@ export const ABSENT_PREPARATION = /nao tenho o preparo especifico cadastrado/
 export const ABSENT_FASTING = /nao tenho o jejum deste exame cadastrado/
 export const ABSENT_BLADDER = /nao tenho uma orientacao especifica sobre bexiga/
 
-/** Itens que uma resposta geral precisa mostrar: os que dependem de uma condição do paciente ficam para o checklist. */
-export const expectedInGeneralAnswer = (items: Item[]) => items.filter(i => !i.condicao)
+/** Remédio indispensável (classe A) sem folha do hospital: não aparece na resposta; aparece o aviso de medicamentos (D-007). */
+export const unsourcedIndispensable = (i: Item) => !!i.medicamento && i.medicamento.classe === "A" && i.estado === "sem-fonte-documental"
+
+/**
+ * Itens que uma resposta geral precisa mostrar: ficam de fora os que dependem de uma condição do paciente (checklist),
+ * o remédio indispensável sem folha e, para o paciente, os itens que não são para ele.
+ */
+export const expectedInGeneralAnswer = (items: Item[], profile: Profile = "professional") =>
+  items.filter(i => !i.condicao && !unsourcedIndispensable(i) && (profile === "professional" || i.publico.includes("paciente")))
+
+/** Restrições do serviço de ressonância que a resposta precisa lembrar, lidas dos fatos documentais. */
+type Restriction = { id: string; text: string; textProfessional?: string; topic: string; appliesTo: string[]; modality: string; showWithExam?: boolean }
+export const restrictionsFor = (exam: Pick<Exame, "sigla">) =>
+  (evidenceData as { facts: Restriction[] }).facts.filter(f => f.topic === "restriction" && f.showWithExam && f.modality === "ressonancia_magnetica" && f.appliesTo.includes(exam.sigla))
+
+export const UNRECONCILED_FASTING = /condicoes de jejum que dependem do tipo de ressonancia e ainda nao foram reconciliadas/
 
 /** O texto do item sem parênteses, sem pontuação final e sem dose, para procurar na resposta. */
 export function core(text: string): string {
@@ -122,14 +140,14 @@ function satisfied(item: Item, all: Item[], reply: string, profile: Profile): bo
 export function linesWithoutItem(reply: string, items: Item[], profile: Profile = "patient"): string[] {
   const lines = reply.split("\n").map(l => l.trim()).filter(Boolean)
   // A parte de preparo termina no aviso de validação ou nas seções fixas (o que levar, chegada, contato, internado).
-  const end = lines.findIndex(l => /^\*\*(importante|situa[cç][aã]o da informa[cç][aã]o|o que levar|quando chegar|contato|se o paciente estiver internado)/i.test(l) || /^se tiver outra d[uú]vida/i.test(l))
+  const end = lines.findIndex(l => /^\*\*(importante|situa[cç][aã]o da informa[cç][aã]o|o que levar|contato|se o paciente estiver internado|medicamentos|antes de vir|restri[cç][oõ]es do servi[cç]o)/i.test(l) || /^se tiver outra d[uú]vida/i.test(l))
   const zone = lines.slice(1, end === -1 ? lines.length : end)
   const cores = items.flatMap(i => [core(i.texto), core(textFor(i, profile))]).filter(Boolean)
   return zone
     .filter(l => !/^\*\*[^*]+:\*\*$/.test(l)) // rótulo de seção sozinho, como "**Remédios do preparo:**"
     .filter(l => !/\(c[oó]digo: [A-Z0-9]+\)$/.test(l)) // nome do exame com o código AGHU, no perfil profissional
     .filter(l => !/^\*\*origem da informa/i.test(l))
-    .filter(l => !ABSENT_PREPARATION.test(norm(l)) && !ABSENT_FASTING.test(norm(l)) && !ABSENT_BLADDER.test(norm(l))) // conferidos à parte, em checkReply
+    .filter(l => !ABSENT_PREPARATION.test(norm(l)) && !ABSENT_FASTING.test(norm(l)) && !ABSENT_BLADDER.test(norm(l)) && !UNRECONCILED_FASTING.test(norm(l))) // conferidos à parte, em checkReply
     .filter(l => !/^\*\*[^*]+\*\*.*:$/.test(l)) // frase de abertura em negrito que termina em dois-pontos
     .filter(l => {
       const c = core(l.replace(/^- /, "").replace(/^\*\*[^*]+:\*\*\s*/, ""))
@@ -158,7 +176,7 @@ export function checkReply(exam: Pick<Exame, "sigla" | "nome" | "preparo_id">, p
   }
   if (!opts.coverage) return out
 
-  const expected = expectedInGeneralAnswer(items)
+  const expected = expectedInGeneralAnswer(items, profile)
   for (const i of expected) {
     if (satisfied(i, expected, reply, profile)) continue
     add(i.indispensavel ? "item-indispensavel-ausente" : "item-ausente", i.id)
@@ -167,6 +185,16 @@ export function checkReply(exam: Pick<Exame, "sigla" | "nome" | "preparo_id">, p
   const fastingExpected = expected.some(i => i.tipo === "jejum")
   if (ABSENT_FASTING.test(r) && fastingExpected) add("aviso-de-ausencia-indevido", "diz que o jejum não está cadastrado, mas o exame tem jejum")
   if (/^tc_/.test(exam.preparo_id) && expected.length && !fastingExpected && !ABSENT_FASTING.test(r)) add("aviso-de-jejum-ausente", "tomografia sem jejum documentado e sem o aviso de que ele não está cadastrado")
+  // Ressonância: o bloco de restrições, o jejum não reconciliado e o remédio sem folha (D-007).
+  for (const f of restrictionsFor(exam)) if (!r.includes(norm(profile === "professional" ? f.textProfessional ?? f.text : f.text))) add("restricao-do-servico-ausente", f.id)
+  if (exam.preparo_id === "rm_contraste") {
+    if (!UNRECONCILED_FASTING.test(r)) add("jejum-nao-reconciliado-sem-aviso", "a RM com contraste precisa dizer que o jejum não foi reconciliado")
+    const hours = r.match(/jejum de \d+ ?(h|horas)\b/)
+    if (hours) add("jejum-nao-reconciliado-exibido", `"${hours[0]}"`)
+  }
+  const hidden = items.filter(i => !i.condicao && unsourcedIndispensable(i))
+  for (const i of hidden) if (itemShown(i, reply, profile)) add("remedio-sem-folha-exibido", i.id)
+  if (hidden.length && !/\bmedicamentos:/.test(r)) add("aviso-de-medicamentos-ausente", hidden.map(i => i.id).join(", "))
   const shown = items.filter(i => itemShown(i, reply, profile))
   if (shown.some(i => i.estado === "conflito-pendente") && !/diverg|a confirmar/.test(r)) add("conflito-sem-aviso", shown.filter(i => i.estado === "conflito-pendente").map(i => i.id).join(", "))
   if (expected.length && !/confirmad|validacao|udi pendente/.test(r)) add("sem-aviso-de-validacao-pendente", "a resposta não diz que as orientações aguardam confirmação")
@@ -263,6 +291,9 @@ export function buildReport(results: ExamResult[], sheet: { id: string; detail: 
     ["conflito-sem-aviso", "idem", "item de folhas divergentes mostrado sem dizer que as folhas divergem"],
     ["sem-aviso-de-validacao-pendente", "idem", "resposta que não avisa que as orientações aguardam confirmação"],
     ["dose-da-folha-ausente-para-profissional", "idem, perfil profissional, exames de adulto", "remédio mostrado sem a dose como está na folha (proibições, classe D, não têm dose)"],
+    ["restricao-do-servico-ausente", "ressonância", "restrição do serviço (peso, idade, hemocromatose) que deveria ser lembrada e não aparece"],
+    ["jejum-nao-reconciliado-sem-aviso / -exibido", "ressonância com contraste", "falta o aviso de jejum não reconciliado, ou aparece um jejum em horas do cadastro herdado"],
+    ["remedio-sem-folha-exibido / aviso-de-medicamentos-ausente", "exames com remédio indispensável sem folha", "o remédio aparece, ou falta o aviso de medicamentos no lugar dele"],
     ["aviso-de-ausencia-indevido", "idem", "\"preparo não cadastrado\" num exame que tem itens, ou \"jejum não cadastrado\" num exame que tem jejum"],
     ["aviso-de-jejum-ausente", "idem, tomografia", "exame com itens, sem jejum documentado, que não avisa que o jejum não está cadastrado"],
   ]))

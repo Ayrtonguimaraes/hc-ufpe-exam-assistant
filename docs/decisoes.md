@@ -109,3 +109,36 @@ Nos dois casos o chat respondia "não localizei", embora a busca no catálogo, s
 - **Testes:** usam as leituras reais do site em 29/11.
 - **Modelo real, 47 perguntas (`19-49-local`):** 46/47. A H03 caiu uma vez no caminho sem modelo, e foi o que motivou o ajuste acima.
 - **Depois do ajuste (`19-51-local-parcial`):** H01, H03, H05, X7 e X10 em 3/3.
+
+## D-007 · Ressonância no formato único (29/11/2026)
+
+**Contexto:** a ressonância (100 exames sem contraste e 93 com contraste) respondia pelo cadastro herdado. O documento geral (P57–P73) documenta: não usar metal, chegar 30 minutos antes, levar documento, o termo de gestante e, para o profissional, o pedido por AGHU e APAC. Contraste e sedação estão "no papel" (P35–36, P70–71). O resto da RM com contraste só existe no cadastro herdado.
+
+| Ponto | Escolha | Motivo |
+|---|---|---|
+| Restrições do serviço (peso, idade, hemocromatose e as outras) | Continuam como fatos em `documentary-evidence.json`; o caminho padronizado mostra o bloco "Antes de vir" / "Restrições do serviço" a partir deles | Os fatos disparam avisos pela pergunta da pessoa. Levar esse mecanismo para o formato único é outro trabalho; duplicar os textos em itens criaria duas fontes |
+| Jejum da RM com contraste (4h e 8h no cadastro herdado) | Não vira item; a resposta continua dizendo que o jejum não foi reconciliado | Faltam as condições ("abdômen ou colangiorressonância") e a folha; um item de jejum entraria no checklist com horário calculado |
+| Antialérgico da RM com contraste (dexclorfeniramina, sem folha) | Remédio indispensável sem folha não aparece na resposta; aparece o aviso de "Medicamentos", como antes | Mostrar ao paciente um remédio com horário, sem folha do hospital, vai além da D-001. Fica como pergunta ao Ayrton e à UDI. O checklist do profissional continua como estava |
+| O que o paciente vê | Só os itens com "paciente" no público | O pedido por AGHU e APAC é orientação para o profissional; a resposta antiga também escondia essa frase do paciente |
+| Chegada | Item `tipo: chegada`, mostrado como "Quando chegar"; o texto geral de chegada não se repete | A chegada de 30 minutos tem fonte (P60) |
+| Gestante na RM com contraste | Ficam "Informar se está gestante" (cadastro herdado) e o termo de gestante (P73) | As duas frases estavam na resposta; só o termo tem fonte |
+
+**O que ainda lê `preparos.json`, ou seja, a fonte única ainda não está completa:**
+- a instrução de chegada (`arrivalInstruction`) dos grupos sem item de chegada;
+- o checklist do internado (`registered`);
+- o contexto do caminho com Claude (`buildContext`), que ainda carrega o texto herdado da RM com contraste, com dose. Esse caminho só é usado se `CLAUDE_API_KEY` estiver configurada. Em 29/11, o Ayrton confirmou que a Vercel só tem `GROQ_API_KEY`: o caminho não roda em produção, e sem a chave a rota responde pelo caminho determinístico.
+
+**Resultado medido:**
+- **Retrato dos 814 exames (`main` × branch):** fora da ressonância, tudo idêntico, inclusive todos os checklists. Nas respostas gerais de ressonância, o conteúdo é o mesmo: restrições, aviso de jejum, aviso de medicamentos, metal, gestante, chegada, acompanhante, creatinina e documentos. Ganharam fonte com página o que vem do documento geral e, para o profissional, o AGHU e a APAC na RM sem contraste.
+- **Pergunta só de jejum na RM sem contraste:** "Não tenho o jejum deste exame cadastrado", como nos outros grupos migrados, no lugar de "Não tenho essa informação específica" seguido de "o que levar" e "quando chegar".
+
+**Critérios revistos na migração da RM (mais fiéis à folha, não mais frouxos):**
+- **GT-08 (avaliação fallback):** passa a aceitar "termo específico" além de "termo de consentimento", porque a folha diz "devem preencher um termo (papel)" (P73) e "de consentimento" vinha do texto herdado.
+- **GT-07:** reconhece "não representam o preparo completo" como aviso de informação parcial.
+- **Teste de unidade e e2e de RM:** passam a exigir o aviso de jejum não reconciliado, e não a frase "não foi reconciliada", que vinha da linha "Origem da informação".
+
+**Medição com o modelo real (29/11):**
+- **Base, `main` no site publicado, 3 rodadas (`20-19-publicado`):** 47/47.
+- **Branch, servidor local, 3 rodadas (`20-27-local`):** 46/47. A falha é de infraestrutura: na primeira chamada depois de recompilar, o servidor devolveu uma página HTML. A pergunta passou nas outras duas rodadas.
+- **Comparação resposta a resposta:** só a H32 mudou numa rodada, por variação do modelo (classificou a pergunta como "preparo" e não "bexiga"), num ultrassom que este PR não toca.
+- **Outros:** avaliação fallback em 33/40; e2e de RM passando.
