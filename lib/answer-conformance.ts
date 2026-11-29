@@ -56,6 +56,7 @@ export const MIGRATED_GROUPS = [
   "us_pelvica_vias_urinarias",
   "rm_simples",
   "rm_contraste",
+  "radiologia_sem_preparo",
 ]
 
 export const norm = (s: string) =>
@@ -335,7 +336,8 @@ export function buildReport(results: ExamResult[], sheet: { id: string; detail: 
   out.push("")
   out.push("Estes exames têm itens no formato único, mas o chat ainda responde pelo caminho antigo. A busca é pelo texto do item: uma frase equivalente com outras palavras conta como ausente. Os números medem quanto a resposta atual se afasta do formato único e servem de linha de base para a migração, não como contagem de erros.")
   out.push("")
-  out.push(table(["Grupo", "Exames", "Itens do formato único ausentes na resposta (por perfil)", "Frases sem item"], beforeGroups.map(g => {
+  if (!beforeGroups.length) out.push("Nenhum: todos os grupos que têm itens já respondem pelo formato único.")
+  else out.push(table(["Grupo", "Exames", "Itens do formato único ausentes na resposta (por perfil)", "Frases sem item"], beforeGroups.map(g => {
     const rs = before.filter(r => r.group === g)
     const miss = new Map<string, Set<string>>()
     for (const f of rs.flatMap(r => r.findings).filter(f => /item-.*ausente/.test(f.check))) {

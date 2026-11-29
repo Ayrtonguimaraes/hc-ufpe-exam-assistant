@@ -30,7 +30,7 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 | Exames do catálogo conferidos | 814 |
 | Exames sem código no catálogo conferidos pela mensagem (enema opaco, biópsia pulmonar) | 2 |
 | Respostas conferidas (cada exame nos 2 perfis) | 1632 |
-| Exames que já respondem pelo formato único | 482 |
+| Exames que já respondem pelo formato único | 673 |
 | Falhas encontradas | 0 |
 | Falhas sem exceção registrada | 0 |
 
@@ -46,6 +46,7 @@ As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o mo
 |---|---|---|
 | densitometria_ossea | 4 | 0 |
 | mamografia | 5 | 0 |
+| radiologia_sem_preparo | 191 | 0 |
 | rm_contraste | 93 | 0 |
 | rm_simples | 100 | 0 |
 | rx_enema_opaco | 1 | 0 |
@@ -70,9 +71,7 @@ Fora da parte de preparo, as seções "O que levar", "Quando chegar" e "Contato 
 
 Estes exames têm itens no formato único, mas o chat ainda responde pelo caminho antigo. A busca é pelo texto do item: uma frase equivalente com outras palavras conta como ausente. Os números medem quanto a resposta atual se afasta do formato único e servem de linha de base para a migração, não como contagem de erros.
 
-| Grupo | Exames | Itens do formato único ausentes na resposta (por perfil) | Frases sem item |
-|---|---|---|---|
-| radiologia_sem_preparo | 191 | — | 0 |
+Nenhum: todos os grupos que têm itens já respondem pelo formato único.
 
 ## Coerência entre item e folha
 
