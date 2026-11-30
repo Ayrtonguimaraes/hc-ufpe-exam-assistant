@@ -74,7 +74,7 @@ export async function POST(req: Request) {
     }
 
     // Exams with preparation sheets but no code in the catalog (enema, CT-guided lung biopsy) answer from the sheets.
-    const noCatalog = noCatalogExamAnswer(message, profile)
+    const noCatalog = noCatalogExamAnswer(message, profile, history)
     if (noCatalog) return Response.json({ ...noCatalog, mocked: true, reason: "standard-sheet" })
 
     // Free text: a language model interprets the question into validated fields; the catalog answers.

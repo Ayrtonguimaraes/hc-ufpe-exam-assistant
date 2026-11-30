@@ -118,11 +118,14 @@ describe("conferência das respostas do catálogo", () => {
       results.push({ exam, group: exam.preparo_id, hard, findings })
     }
     // Exames com folha de preparo mas sem código no catálogo: respondem pela mensagem, não pelo seletor.
-    const enema = ITEMS.filter(i => /^rx_enema_opaco/.test(i.aplicaA.grupo ?? ""))
+    const enemaAdult = ITEMS.filter(i => /^rx-enema-v2-/.test(i.id) && !i.condicao)
+    const enemaChild = ITEMS.filter(i => i.aplicaA.grupo === "rx_enema_opaco_crianca")
     const biopsy = ITEMS.filter(i => i.id.startsWith("tc-biopsia-pulmonar"))
     const extra: [Pick<Exame, "sigla" | "nome" | "preparo_id">, string, Item[], Profile[]][] = [
-      // Ao paciente, o enema responde com um resumo e manda pedir a folha (as folhas divergem): confere só dose e marca.
-      [{ sigla: "ENEMA-OPACO", nome: "enema opaco", preparo_id: "rx_enema_opaco" }, "qual o preparo do enema opaco?", enema, ["professional"]],
+      // Adulto: a versão da folha p4, igual ao PDF do site do HC, conferida nos dois perfis (D-011).
+      [{ sigla: "ENEMA-OPACO", nome: "enema opaco", preparo_id: "rx_enema_opaco_adulto" }, "qual o preparo do enema opaco?", enemaAdult, PROFILES],
+      // Criança: as folhas divergem e a resposta não dá instruções ao paciente; confere só dose e marca.
+      [{ sigla: "ENEMA-OPACO-CRIANCA", nome: "enema opaco, pergunta sobre criança de 5 anos", preparo_id: "rx_enema_opaco_crianca" }, "meu filho de 5 anos vai fazer enema opaco, qual o preparo?", enemaChild, []],
       [{ sigla: "BIOPSIA-PULMONAR", nome: "biópsia pulmonar guiada por tomografia", preparo_id: "tc_biopsia_pulmonar" }, "qual o preparo da biópsia pulmonar?", biopsy, PROFILES],
     ]
     for (const [exam, message, items, covered] of extra) {

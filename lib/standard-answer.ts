@@ -2,7 +2,7 @@ import sourcesData from "@/data/fontes.json"
 import { normalize } from "./search"
 import standardData from "@/data/orientacoes-preparo.json"
 import { standardItemsFor, type StandardItem } from "./standard-preparation"
-import type { EvidenceReference, Exame, Profile } from "./types"
+import type { ChatMessage, EvidenceReference, Exame, Profile } from "./types"
 
 /**
  * Preparation groups whose chat answer comes from data/orientacoes-preparo.json (the single standardized source):
@@ -155,20 +155,65 @@ export function standardPreparation(exam: Exame, profile: Profile, asked: string
 
 const allItems = (standardData as unknown as { itens: StandardItem[] }).itens
 
+/** The person says the enema is for a child: a child word or an age under 18 (an adult age wins over "filho"). */
+export function enemaChild(q: string): boolean {
+  const age = q.match(/\b(\d{1,2})\s*(anos?|meses|mes)\b/)
+  if (age) return /mes/.test(age[2]) || Number(age[1]) < 18
+  return /\b(crianca|criancas|filh[oa]s?|bebe|bebes|menin[oa]s?|pediatric\w*|infantil|net[oa]s?)\b/.test(q)
+}
+
+/** A short follow-up about the age ("e se for criança?") right after a question about the enema. */
+function asksEnemaFollowUp(q: string, history: ChatMessage[]): boolean {
+  const lastUser = [...history].reverse().find(m => m.role === "user")
+  return !!lastUser && /\b(enema|clister)\b/.test(normalize(lastUser.content)) && (enemaChild(q) || /\badult[oa]s?\b/.test(q)) && q.split(" ").length <= 12
+}
+
 /**
  * Exams that have preparation sheets but no code in the AGHU catalog received (contrast enema, CT-guided lung biopsy).
  * Without this, the search answers with another exam (e.g. contrast CT for "enema opaco").
  */
-export function noCatalogExamAnswer(message: string, profile: Profile): { reply: string; sources: { nome: string; evidenceStatus: "documentary-only"; evidence: EvidenceReference[] }[] } | null {
+export function noCatalogExamAnswer(message: string, profile: Profile, history: ChatMessage[] = []): { reply: string; sources: { nome: string; evidenceStatus: "documentary-only"; evidence: EvidenceReference[] }[] } | null {
   const q = normalize(message)
   const greet = (text: string) => (profile === "patient" ? "Olá!\n\n" : "") + text + (profile === "patient" ? "\n\nSe tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!" : "")
   const evidenceOf = (items: StandardItem[]): EvidenceReference[] => items.map(i => ({ factId: i.id, text: i.texto, topic: i.tipo, sourceTitle: sources[i.fonte.id]?.title ?? i.fonte.id, sourceHash: sources[i.fonte.id]?.sha256 ?? "", locator: i.fonte.local, quote: i.fonte.trecho, validation: "pending-udi" }))
-  if (/\b(enema|clister)\b/.test(q)) {
-    const items = allItems.filter(i => /rx_enema_opaco/.test(i.aplicaA.grupo ?? ""))
-    const body = profile === "patient"
-      ? "O enema opaco não aparece no catálogo de exames que recebemos do hospital, mas existem folhas de preparo para ele, com versões diferentes para adulto e para criança. Em todas, o preparo tem dieta nos dias anteriores, laxantes que precisam ser orientados pelo médico que pediu o exame e jejum no dia do exame. Peça a folha de preparo ao setor e confirme qual versão vale para você.\n\n**Contato do setor (raio-X contrastado):** (81) 2126 3872."
-      : "**Enema opaco** (sem código no catálogo AGHU recebido; folhas divergentes, decisão da UDI pendente):\n\n" + items.map(i => `- [${i.versao ?? (i.condicao ? "criança" : "")}] ${i.texto}${i.medicamento ? ` (na fonte: ${i.medicamento.posologiaNaFonte})` : ""} (fonte: ${cite(i)})`).join("\n") + "\n\n**Contato do setor:** (81) 2126 3872."
-    return { reply: greet(body), sources: [{ nome: "ENEMA OPACO (folhas de preparo, sem código no catálogo)", evidenceStatus: "documentary-only", evidence: evidenceOf(items) }] }
+  if (/\b(enema|clister)\b/.test(q) || asksEnemaFollowUp(q, history)) {
+    const enema = allItems.filter(i => /rx_enema_opaco/.test(i.aplicaA.grupo ?? ""))
+    // Adult: the version of the scanned sheet (p4), the same text the hospital publishes on its site (D-011).
+    const adult = enema.filter(i => /^rx-enema-v2-/.test(i.id) && !i.condicao)
+    const otherAdult = enema.filter(i => /^rx-enema-v1-/.test(i.id))
+    const childNone = enema.filter(i => i.id === "rx-enema-v2-crianca-sem-preparo")
+    const child7 = enema.filter(i => i.condicao === "crianca_a_partir_de_7_anos")
+    const forChild = enemaChild(q)
+    const phone = "**Contato do setor (raio-X contrastado):** (81) 2126 3872."
+    const adultLine = (i: StandardItem) => i.tipo === "jejum" ? `**Jejum:** ${i.texto}` : `- ${i.medicamento ? drugLine(i, profile, false) : profile === "professional" ? `${i.texto} (fonte: ${cite(i)})` : i.texto}`
+    const proDrug = (i: StandardItem) => `${i.texto} (na fonte: ${i.medicamento!.posologiaNaFonte}; fonte: ${cite(i)})`
+    const childPro = `**Se o paciente for criança:** as folhas divergem e a UDI ainda não decidiu (PRO-34). ${childNone.map(i => `(a) ${i.texto} (fonte: ${cite(i)})`).join("")} (b) A partir de 7 anos (fonte: ${cite(child7[0])}): ${child7.map(i => i.medicamento ? proDrug(i) : i.texto).join(" ")} Abaixo de 7 anos, nenhuma folha orienta. O preparo de adulto não se aplica; confirmar com o setor antes de prescrever.`
+    // The patient does not get either child version: half of a divergence is easy to follow alone (skip the preparation or give a laxative).
+    const childPatient = "Para criança, as folhas de preparo do hospital **não concordam** entre si, e a equipe ainda vai definir qual vale. Por isso não posso informar o preparo. **Não use o preparo de adulto.** Antes de dar qualquer laxante ou começar o jejum, confirme com o setor."
+    let body: string
+    let shown: StandardItem[]
+    if (forChild) {
+      shown = [...childNone, ...child7]
+      body = profile === "patient"
+        ? `O enema opaco não aparece no catálogo de exames que recebemos do hospital. ${childPatient}\n\n${phone}`
+        : `**Enema opaco em criança** (sem código no catálogo AGHU recebido; validação da UDI pendente)\n\n${childPro}\n\n${phone}`
+    } else {
+      shown = adult
+      const fasting = adult.filter(i => i.tipo === "jejum")
+      const lines = [...adult.filter(i => i.tipo !== "jejum").map(adultLine), ...fasting.map(adultLine)]
+      body = profile === "patient"
+        ? [`**Enema opaco, preparo para adulto** (folha de preparo do hospital, ainda a confirmar com o setor):`, ...lines,
+            "**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital. Há outra folha para adulto com algumas diferenças (por exemplo, um remédio para gases e uma dieta mais restrita), e as folhas divergem; confirme com o setor qual vale.",
+            `**Se o exame for para uma criança:** este preparo não vale. ${childPatient.replace(" **Não use o preparo de adulto.**", "")}`,
+            phone].join("\n\n")
+        : [`**Enema opaco, preparo para adulto** (sem código no catálogo AGHU recebido; versão da folha escaneada p4, igual ao PDF publicado no site do HC-UFPE):`,
+            ...adult.filter(i => i.tipo !== "jejum").map(i => `- ${i.medicamento ? proDrug(i) : `${i.texto} (fonte: ${cite(i)})`}`),
+            ...fasting.map(i => `**Jejum:** ${i.texto} (fonte: ${cite(i)})`),
+            "**Situação da informação:** folhas divergentes, decisão da UDI pendente (PRO-34); validação da UDI pendente.",
+            `**Outra folha para adulto** (${cite(otherAdult[0])}): ${otherAdult.map(i => i.medicamento ? `${i.texto} (na fonte: ${i.medicamento.posologiaNaFonte})` : i.texto).join(" ")}`,
+            childPro, phone].join("\n\n")
+    }
+    return { reply: greet(body), sources: [{ nome: "ENEMA OPACO (folhas de preparo, sem código no catálogo)", evidenceStatus: "documentary-only", evidence: evidenceOf(shown) }] }
   }
   if (/biopsia/.test(q) && /pulm/.test(q)) {
     const items = allItems.filter(i => /^tc-biopsia-pulmonar/.test(i.id))

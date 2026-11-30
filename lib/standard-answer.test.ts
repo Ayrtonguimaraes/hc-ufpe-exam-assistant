@@ -76,14 +76,46 @@ describe("chat respondendo pelo formato padronizado (folhas escaneadas e preparo
 })
 
 describe("exames com folha e sem código no catálogo", () => {
-  it("enema opaco responde pelas folhas, com as versões divergentes, e nunca como outro exame", async () => {
+  // D-011: adult preparation from the scanned sheet p4 (= the hospital's published PDF); a child gets no instructions.
+  it("enema opaco: adulto recebe o preparo da folha e o aviso para criança, nunca outro exame", async () => {
     const { noCatalogExamAnswer } = await import("./standard-answer")
     const r = noCatalogExamAnswer("vou fazer enema opaco, como me preparo?", "patient")!
-    expect(r.reply).toMatch(/versões diferentes para adulto e para criança/)
+    expect(r.reply).toMatch(/preparo para adulto/)
+    expect(r.reply).toMatch(/jejum absoluto de 12 horas/)
+    expect(r.reply).toMatch(/Se o exame for para uma criança:\*\* este preparo não vale/)
     expect(r.reply).toMatch(/2126 3872/)
-    expect(r.reply).not.toMatch(/tomografia|\d+\s*comprimidos|gotas/i)
+    expect(r.reply).not.toMatch(/tomografia|\d+\s*comprimidos|gotas|vidro|Laxol|Ducolax|Dulcolax|simeticona/i)
+    expect(r.sources[0].evidence.map(e => e.factId)).toEqual(["rx-enema-v2-dieta", "rx-enema-v2-laxantes", "rx-enema-v2-jejum"])
     const pro = noCatalogExamAnswer("enema opaco preparo", "professional")!
-    expect(pro.reply).toMatch(/Exames escaneados\.pdf, p4/)
+    expect(pro.reply).toMatch(/Exames escaneados\.pdf, p4; PREPAROENEMAOPACOsite\.pdf/)
+    expect(pro.reply).toMatch(/4 comprimidos de Ducolax/)
+    expect(pro.reply).toMatch(/Outra folha para adulto.*simeticona/)
+    expect(pro.reply).toMatch(/Se o paciente for criança:.*A partir de 7 anos.*jejum de 6 horas/)
+  })
+
+  it("enema opaco em criança: não dá instruções ao paciente, mostra as duas folhas ao profissional", async () => {
+    const { noCatalogExamAnswer } = await import("./standard-answer")
+    for (const q of ["meu filho de 5 anos vai fazer enema opaco, qual o preparo?", "enema opaco em criança, precisa de jejum?", "minha bebê de 10 meses vai fazer enema opaco"]) {
+      const r = noCatalogExamAnswer(q, "patient")!
+      expect(r.reply, q).toMatch(/não concordam/)
+      expect(r.reply, q).toMatch(/Não use o preparo de adulto/)
+      expect(r.reply, q).not.toMatch(/12 horas|bisacodil|antevéspera/i)
+    }
+    const pro = noCatalogExamAnswer("enema opaco em criança de 8 anos", "professional")!
+    expect(pro.reply).toMatch(/criança não precisa realizar preparo/)
+    expect(pro.reply).toMatch(/1 comprimido às 20h da antevéspera/)
+    expect(pro.reply).not.toMatch(/jejum absoluto de 12 horas/)
+  })
+
+  it("enema opaco: idade adulta prevalece sobre 'filho'; 'e se for criança?' continua a conversa do enema", async () => {
+    const { noCatalogExamAnswer, enemaChild } = await import("./standard-answer")
+    expect(noCatalogExamAnswer("meu filho de 30 anos vai fazer enema opaco", "patient")!.reply).toMatch(/preparo para adulto/)
+    expect(enemaChild("paciente de 17 anos")).toBe(true)
+    expect(enemaChild("paciente de 18 anos")).toBe(false)
+    const history = [{ role: "user" as const, content: "qual o preparo do enema opaco?" }, { role: "assistant" as const, content: "..." }]
+    expect(noCatalogExamAnswer("e se for criança?", "patient", history)!.reply).toMatch(/não concordam/)
+    expect(noCatalogExamAnswer("e se for criança?", "patient")).toBeNull()
+    expect(noCatalogExamAnswer("e para tomografia de abdome em criança, qual o jejum?", "patient", [{ role: "user", content: "ultrassom de abdome" }])).toBeNull()
   })
 
   it("biópsia pulmonar guiada por TC responde pela folha, com o contato da unidade especializada", async () => {
@@ -107,7 +139,7 @@ describe("grupo com mais de um código", () => {
 
   it("clister opaco é o enema", async () => {
     const { noCatalogExamAnswer } = await import("./standard-answer")
-    expect(noCatalogExamAnswer("clister opaco preparo", "patient")!.reply).toMatch(/enema opaco/)
+    expect(noCatalogExamAnswer("clister opaco preparo", "patient")!.reply).toMatch(/enema opaco/i)
   })
 })
 
