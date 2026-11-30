@@ -1,10 +1,9 @@
-import { evidenceText, factsForExam } from './documentary-evidence'
 import { inpatientFlowMarkdown } from './inpatient-checklist'
 import { normalize } from './search'
 import { REGION_TERMS } from './request-policy'
 import { answerItems, standardPreparation, unsourcedIndispensableDrug } from './standard-answer'
 import { defaultArrival, standardItemsFor, whatToBringBlock } from './standard-preparation'
-import { restrictionsForExams } from './service-restrictions'
+import { evidenceText, restrictionsForExams } from './service-restrictions'
 import type { Exame, PreparosFile, Profile, Source } from './types'
 
 /** Professional answers for CT, MRI and US carry the documented inpatient flow, which the patient answer does not need. */
@@ -28,8 +27,8 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   const inpatient = profile === 'professional' ? inpatientBlock(matched) : ''
   const withInpatient = (text: string) => inpatient ? `${text}\n\n${inpatient}` : text
   const ps = matched.map(e => data.preparos[e.preparo_id])
-  // An exam is pending only if its group has no registered content, no documentary fact and no standardized item applies to it.
-  const pending = ps.every((p, i) => p?.status === 'pendente' && !factsForExam(matched[i], p).length && !answerItems(matched[i]).length)
+  // An exam is pending only if its group has no registered content and no standardized item applies to it.
+  const pending = ps.every((p, i) => p?.status === 'pendente' && !answerItems(matched[i]).length)
   const sedationUnknown = !/com sedacao|sem sedacao/.test(q) && matched.some(e => /com sedacao/.test(normalize(e.nome)))
   const contrastUnknown = !/com contraste|sem contraste/.test(q) && matched.some(e => /com contraste/.test(normalize(e.nome))) && matched.some(e => /sem contraste/.test(normalize(e.nome)))
   const options = [...new Set(matched.map(e => e.nome_usual))].map(name => `- ${name}`).join('\n')
@@ -41,11 +40,10 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
   const askRegion = {reply:'Para identificar o exame, preciso saber a região do corpo que consta no pedido (por exemplo: abdome, tórax, crânio, coluna ou joelho). Se tiver o pedido em mãos, pode copiar o nome do exame aqui.\n\n' + contact, sources: []}
   if (regionMissing && (sedationUnknown || contrastUnknown || different)) return askRegion
   if (sedationUnknown || contrastUnknown || different) return {reply:`Preciso confirmar qual exame consta no pedido antes de detalhar o preparo. ${sedationUnknown ? 'É com ou sem sedação? ' : ''}${contrastUnknown ? 'É com ou sem contraste? ' : ''}${different ? 'Qual destes exames consta no pedido?\n\n' + options : ''}\n\n${contact}`,sources}
-  const factSets = matched.map((exam, i) => factsForExam(exam, ps[i]))
   // Several exams of the same migrated group with the same items (e.g. the two urography codes) share one answer.
   const sameItems = answerItems(matched[0]).length > 0 && matched.every(e => e.preparo_id === matched[0].preparo_id && JSON.stringify(answerItems(e).map(i => i.id)) === JSON.stringify(answerItems(matched[0]).map(i => i.id)))
-  // Variants differ when their documentary facts or their standardized items differ.
-  const contentKey = (i: number) => [...factSets[i].map(f => f.factId), ...answerItems(matched[i]).map(it => it.id)].sort().join(',')
+  // Variants differ when their standardized items differ.
+  const contentKey = (i: number) => answerItems(matched[i]).map(it => it.id).sort().join(',')
   if (!sameItems && new Set(matched.map((_, i) => contentKey(i))).size > 1) return regionMissing ? askRegion : {reply:'Encontrei variantes com informações diferentes. Qual delas consta no pedido?\n\n' + options + '\n\n' + contact,sources}
   const p = ps[0]
   if (!p) return null
@@ -92,31 +90,17 @@ export function composeAnswer(message: string, candidates: Exame[], data: Prepar
     if (profile === 'patient') out.push('Se tiver outra dúvida sobre o exame, pode perguntar. Estou à disposição!')
     return { reply: out.filter(Boolean).join('\n\n'), sources }
   }
-  const documented = !!p.fact_ids?.length
-  let usedFacts = factSets[0] ?? []
-  // RM com contraste: as condições de jejum do cadastro herdado não foram reconciliadas; as demais instruções não medicamentosas podem ser mostradas.
+  // Groups with no standardized item: every preparation text lives in data/orientacoes-preparo.json (D-008),
+  // so this path only answers with the general guidance and says what is not registered.
+  // RM com contraste: as condições de jejum do cadastro herdado não foram reconciliadas.
   const mriContrast = matched.some(e => e.preparo_id === 'rm_contraste')
-  // Every preparation text now lives in the standardized items; this path only shows documentary facts (D-008).
-  let sentences = usedFacts.map(f => evidenceText(f, profile))
-  if (mriContrast) sentences = sentences.filter(s => !/jeju/i.test(s))
-  if (specificQuestion) {
-    sentences = sentences.filter(s => (/jeju/.test(asked) && /jeju/i.test(s)) || (/bexiga/.test(asked) && /bexiga/i.test(s)) || (/cheg|antecedencia/.test(asked) && /antecedencia|chegar|comparecer/i.test(normalize(s))))
-    usedFacts = usedFacts.filter(f => sentences.includes(evidenceText(f, profile)))
-  }
-  // Tomography: facts cover only some exams, so say when fasting is not registered instead of staying silent.
-  if (documented && !specificQuestion && matched.every(e => /^tc_/.test(e.preparo_id)) && !usedFacts.some(f => f.topic === 'fasting')) sentences.push('Não tenho o jejum deste exame cadastrado. Confirme com o setor.')
-  if (documented) sources.forEach((source,i) => {
-    source.evidence = factSets[i].filter(f => usedFacts.some(used => used.factId === f.factId))
-    source.evidenceStatus = source.evidence.length ? 'documentary-only' : 'legacy-untraced'
-  })
   const arrival = defaultArrival()
-  if (/cheg|antecedencia/.test(asked) && !sentences.some(s => /antecedencia|chegar ao servico/.test(normalize(s)))) sentences.push(arrival)
+  const sentences: string[] = []
+  if (/cheg|antecedencia/.test(asked)) sentences.push(arrival)
   if (!sentences.length) sentences.push(/bexiga/.test(asked) ? 'Não tenho uma orientação específica sobre bexiga cadastrada para este exame. Isso não permite concluir que esse cuidado seja dispensado. Confirme com o setor.' : 'Não tenho essa informação específica registrada. Confirme com o setor.')
-  if (profile === 'patient') sentences = sentences.filter(s => !/aghu|apac|ubs|secretaria de saude/i.test(normalize(s)))
   const blocks = [profile === 'patient' ? `Olá! Para **${(matched.length === 1 ? matched[0].nome_usual : p.titulo).toLowerCase()}**, estas são as informações cadastradas:` : `**${p.titulo}**`, sentences.map(s => /antecedencia|chegar ao servico/i.test(normalize(s)) ? `**Quando chegar:** ${s.replace(/^Comparecer/, 'Compareça')}` : /jejum/i.test(s) ? `**Jejum:** ${s}` : `- ${s}`).join('\n\n')]
   if (mriContrast && !specificQuestion) blocks.splice(1, 0, '**Jejum:** o cadastro herdado tem condições de jejum que dependem do tipo de ressonância e ainda não foram reconciliadas. Não consigo confirmar o tempo de jejum ' + (profile === 'patient' ? 'do seu exame' : 'deste exame') + '; confirme com o setor.')
-  if (documented) blocks.push(profile === 'patient' ? '**Importante:** estas orientações ainda precisam ser confirmadas pela equipe do hospital e não representam o preparo completo. Confirme com o setor antes do exame, inclusive sobre medicamentos, se houver.' : '**Situação da informação:** trechos localizados no documento recebido, com validação da UDI pendente. Estas informações são parciais; confirme o preparo completo com o setor, inclusive orientações adicionais e sobre medicamentos, quando houver.')
-  else if (p.status === 'parcial') blocks.push('O cadastro é parcial. Confirme com o setor as orientações não registradas.')
+  if (p.status === 'parcial') blocks.push('O cadastro é parcial. Confirme com o setor as orientações não registradas.')
   else blocks.push('**Origem da informação:** cadastro herdado do projeto; a fonte documental deste conteúdo ainda não foi reconciliada.')
   const serviceLimits = specificQuestion ? [] : restrictionsForExams(matched)
   if (serviceLimits.length) blocks.push((profile === 'patient' ? '**Antes de vir:**' : '**Restrições do serviço:**') + '\n\n' + serviceLimits.map(r => `- ${evidenceText(r, profile)}`).join('\n'))

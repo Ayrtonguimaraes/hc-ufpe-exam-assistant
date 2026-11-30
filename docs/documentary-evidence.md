@@ -1,5 +1,7 @@
 # Rastreabilidade documental por informação
 
+> **Histórico.** Este documento descreve a primeira camada de evidências (novembro de 2026). Os fatos viraram itens de `data/orientacoes-preparo.json` (D-008, D-009), e `data/documentary-evidence.json`, `lib/documentary-evidence.ts` e `scripts/verify-documentary-evidence.mjs` foram removidos em 30/11/2026 (D-010). O papel atual de cada arquivo está em `data/README.md`.
+
 Este lote corrige a extração não medicamentosa de ultrassom de abdômen total/superior, vias urinárias e pélvica abdominal e Doppler de artérias renais. A fonte é Orientações exames.docx recebido no projeto. A versão é identificada por SHA-256, e cada informação tem trecho, parágrafo, modalidade, identificadores exatos de aplicação e validação UDI pendente. Nenhum original clínico nem registro privado foi incorporado ao repositório.
 
 ## Dados e fluxo

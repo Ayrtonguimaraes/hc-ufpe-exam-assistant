@@ -1,7 +1,6 @@
 import examesData from "@/data/exames.json"
 import preparosData from "@/data/preparos.json"
 import flowData from "@/data/inpatient-flow.json"
-import { factsForExam } from "./documentary-evidence"
 import { normalize } from "./search"
 import { prettifyExamName } from "./exam-options"
 import { daysBefore, fastingHours, standardItem, standardItemsFor, standardSource, xrayRequestFlow, type StandardItem } from "./standard-preparation"
@@ -245,7 +244,6 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
   }
   const drugSource = (i: StandardItem) => drugSources.get(`${i.tipo}:${i.medicamento!.principioAtivo}:${i.condicao ?? ""}`)?.join("; ") ?? standardSource(i)
   const handoffItems = new Set<string>()
-  const facts = preparo ? factsForExam(exam, preparo).filter(f => f.topic === "fasting") : []
 
   const alerts: ChecklistItem[] = []
   const aoPedir: ChecklistItem[] = []
@@ -267,7 +265,7 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
     alerts.push({ text: "O exame selecionado é sem sedação, mas o paciente foi marcado como necessitando de sedação. Confira a variante solicitada no AGHU.", source: CATALOG_GAP, highlight: true })
   }
   if (pending) {
-    alerts.push(facts.length || std.length
+    alerts.push(std.length
       ? { text: `O preparo deste exame está documentado só em parte: os itens abaixo vêm dos documentos. Confirme o restante com o setor (${phoneFor(exam.modalidade)}).`, source: CATALOG_GAP, highlight: true }
       : { text: `O preparo específico deste exame não está cadastrado. Isso não significa que o exame dispense preparo; confirme com o setor (${phoneFor(exam.modalidade)}).`, source: CATALOG_GAP, highlight: true })
   }
@@ -327,8 +325,6 @@ export function buildInpatientChecklist(sigla: string, conditions: PatientCondit
   if (stdFasting.length) {
     for (const i of stdFasting) jejum.push({ text: itemText(i) + fastingTime(i, examAt), source: standardSource(i), highlight: i.estado === "conflito-pendente" })
     handoffItems.add(stdFasting.length > 1 ? "Jejum conforme a folha indicada pelo setor (há folhas divergentes)" : stdFasting[0].texto)
-  } else if (facts.length) {
-    for (const f of facts) jejum.push({ text: f.text + fastingTime(f.text, examAt), source: `${f.sourceTitle} — ${f.locator} (${PENDING})` })
   }
   if (!jejum.length) {
     jejum.push({ text: unreconciledMRI

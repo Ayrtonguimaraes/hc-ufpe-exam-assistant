@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scope": "Registro único dos documentos usados como fonte. Todo sourceId citado em data/*.json deve existir aqui. Ter fonte não significa homologação clínica.",
+  "scope": "Registro único dos documentos usados como fonte. Todo sourceId citado em data/*.json deve existir aqui. Ter fonte não significa homologação clínica. Os arquivos originais ficam preservados localmente, fora do repositório; o hash identifica a versão lida.",
   "sources": {
     "orientacoes-tc-rm": {
       "title": "Orientações exames - Tomografia - Ressonancia.docx",
@@ -41,14 +41,16 @@
       "kind": "folha-escaneada",
       "sha256": "146d1fb27928c0298caf345ce15201e7c48e9a720ad5ff19863f736f9b140d10",
       "locatorFormat": "p = página do PDF (5 páginas)",
-      "receivedAt": "2026-11-09"
+      "receivedAt": "2026-11-09",
+      "note": "Anotações manuscritas não demonstram vigência nem aprovação clínica."
     },
     "scanned-2026-11-09": {
       "title": "Exames escaneados 2.pdf (Scanned 9 Nov 2026 at 180448.pdf)",
       "kind": "folha-escaneada",
       "sha256": "7831ddb32cad3a72141b707ccb8c157c1a2789fe3d718d47555330fab87fbae0",
       "locatorFormat": "p = página do PDF (6 páginas)",
-      "receivedAt": "2026-11-09"
+      "receivedAt": "2026-11-09",
+      "note": "Anotações manuscritas não demonstram vigência nem aprovação clínica."
     },
     "checklist-internos": {
       "title": "Check list para pacientes internos (formulário em papel do hospital)",
