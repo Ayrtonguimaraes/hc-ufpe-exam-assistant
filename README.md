@@ -61,6 +61,8 @@ Exams by modality:
 
 See [Architecture and conversation data](docs/arquitetura-atual-e-dados-de-conversa.md) for the implemented request flow, local history lifecycle, third-party data flows, current limitations and the retention/access decisions that still require institutional approval.
 
+For project handoff, requirements, delivery status and the documentation index, see [`docs/README.md`](docs/README.md). Decisions that depend on the UDI or institutional owners remain open because no final validation meeting took place before the course ended.
+
 ## Technologies
 
 **Framework & language**
