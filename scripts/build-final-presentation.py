@@ -1,389 +1,466 @@
-"""Gera a apresentação final de entrega e continuidade do projeto HC-UFPE."""
+"""Gera a apresentação final visual do projeto HC-UFPE e uma prévia em mosaico."""
 
 from pathlib import Path
+import shutil
 
+from PIL import Image, ImageDraw, ImageFont
 from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.util import Inches, Pt
+from pptx.util import Inches
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "docs" / "Apresentacao_Final_HC-UFPE.pptx"
+DOCS = ROOT / "docs"
+OUTPUT = DOCS / "Apresentacao_Final_HC-UFPE.pptx"
+PREVIEW = DOCS / "Apresentacao_Final_preview.png"
+RENDER_DIR = ROOT / "tmp" / "presentation-final"
+W, H = 1920, 1080
 
-NAVY = RGBColor(0x0B, 0x25, 0x45)
-NAVY_2 = RGBColor(0x14, 0x3A, 0x6E)
-BLUE = RGBColor(0x1D, 0x6F, 0xE0)
-BLUE_DARK = RGBColor(0x14, 0x41, 0x8A)
-BLUE_LIGHT = RGBColor(0xDC, 0xE8, 0xFA)
-BLUE_PALE = RGBColor(0xEA, 0xF1, 0xFB)
-TEXT_MUTED = RGBColor(0x5A, 0x72, 0x99)
-WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-OFF_WHITE = RGBColor(0xFB, 0xFC, 0xFE)
-LINE = RGBColor(0xE3, 0xEA, 0xF4)
-GREEN = RGBColor(0x1D, 0x86, 0x67)
-GREEN_PALE = RGBColor(0xE8, 0xF6, 0xF1)
-AMBER = RGBColor(0xA8, 0x61, 0x00)
-AMBER_PALE = RGBColor(0xFF, 0xF4, 0xD6)
-RED = RGBColor(0xA5, 0x32, 0x3A)
-RED_PALE = RGBColor(0xFD, 0xEA, 0xEC)
-
-FONT_SANS = "Inter Tight"
-FONT_SERIF = "Georgia"
+NAVY, NAVY_2, INK = "#071B33", "#0D2A4D", "#102A43"
+BLUE, CYAN, SKY = "#2563EB", "#22C7E8", "#E8F2FF"
+PALE, WHITE, MUTED, LINE = "#F5F8FC", "#FFFFFF", "#66788F", "#D9E4F0"
+MINT, GREEN = "#DFF7EE", "#12805C"
+CREAM, AMBER = "#FFF7E8", "#A76100"
+CORAL, ROSE = "#F05D67", "#FDECEE"
 
 
-def fill(shape, color):
-    shape.fill.solid()
-    shape.fill.fore_color.rgb = color
-    shape.line.fill.background()
+def font_path(*names):
+    roots = [Path("C:/Windows/Fonts"), Path("/usr/share/fonts/truetype/dejavu")]
+    for root in roots:
+        for name in names:
+            path = root / name
+            if path.exists():
+                return str(path)
+    raise FileNotFoundError(f"Fonte não encontrada: {names}")
 
 
-def add_text(slide, text, x, y, w, h, size=16, color=NAVY, bold=False,
-             font=FONT_SANS, align=PP_ALIGN.LEFT, valign=MSO_ANCHOR.TOP,
-             margin=0, italic=False):
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = box.text_frame
-    tf.clear()
-    tf.word_wrap = True
-    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = Inches(margin)
-    tf.vertical_anchor = valign
-    p = tf.paragraphs[0]
-    p.alignment = align
-    p.space_after = Pt(0)
-    run = p.add_run()
-    run.text = text
-    run.font.name = font
-    run.font.size = Pt(size)
-    run.font.bold = bold
-    run.font.italic = italic
-    run.font.color.rgb = color
-    return box
+SANS = font_path("segoeui.ttf", "DejaVuSans.ttf")
+SANS_BOLD = font_path("segoeuib.ttf", "DejaVuSans-Bold.ttf")
+SERIF = font_path("georgia.ttf", "DejaVuSerif.ttf")
+SERIF_BOLD = font_path("georgiab.ttf", "DejaVuSerif-Bold.ttf")
 
 
-def add_rule(slide, x, y, w, color=LINE, height=0.02):
-    shape = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(height))
-    fill(shape, color)
-    return shape
+def f(size, bold=False, serif=False):
+    path = SERIF_BOLD if serif and bold else SERIF if serif else SANS_BOLD if bold else SANS
+    return ImageFont.truetype(path, size)
 
 
-def add_card(slide, x, y, w, h, title, body="", accent=BLUE,
-             background=WHITE, title_size=14, body_size=11.5):
-    card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    fill(card, background)
-    card.line.color.rgb = LINE
-    card.line.width = Pt(0.8)
-    stripe = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(0.09), Inches(h))
-    fill(stripe, accent)
-    add_text(slide, title, x + 0.22, y + 0.16, w - 0.38, 0.34, title_size, NAVY, True)
+def canvas(color=PALE):
+    return Image.new("RGB", (W, H), color)
+
+
+def rounded(draw, box, radius=28, fill=WHITE, outline=None, width=2):
+    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
+
+
+def wrap(draw, value, font, max_width):
+    lines = []
+    for paragraph in value.split("\n"):
+        if not paragraph:
+            lines.append("")
+            continue
+        words = paragraph.split()
+        current = words[0]
+        for word in words[1:]:
+            candidate = f"{current} {word}"
+            if draw.textbbox((0, 0), candidate, font=font)[2] <= max_width:
+                current = candidate
+            else:
+                lines.append(current)
+                current = word
+        lines.append(current)
+    return lines
+
+
+def text(draw, xy, value, size, color=INK, bold=False, serif=False,
+         max_width=None, line_gap=1.18, anchor=None, align="left"):
+    font = f(size, bold, serif)
+    if max_width:
+        value = "\n".join(wrap(draw, value, font, max_width))
+    draw.multiline_text(xy, value, font=font, fill=color, spacing=int(size * (line_gap - 1)),
+                        anchor=anchor, align=align)
+
+
+def pill(draw, box, label, fg=BLUE, bg=SKY, size=20):
+    rounded(draw, box, radius=(box[3] - box[1]) // 2, fill=bg)
+    text(draw, ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2), label, size,
+         fg, True, anchor="mm")
+
+
+def header(draw, number, section, dark=False):
+    text(draw, (88, 54), f"●  {section.upper()}", 19, CYAN if dark else BLUE, True)
+    text(draw, (1834, 54), f"{number:02d} / 10", 18,
+         "#A8BED8" if dark else MUTED, True, anchor="ra")
+
+
+def footer(draw, source, dark=False):
+    color = "#89A3C0" if dark else MUTED
+    draw.line((88, 1016, 1832, 1016), fill="#23415F" if dark else LINE, width=2)
+    text(draw, (88, 1034), "HC-UFPE · Assistente de Exames de Imagem", 15, color)
+    text(draw, (1832, 1034), source, 15, color, anchor="ra")
+
+
+def card(draw, box, title_value, body, accent=BLUE, bg=WHITE, title_size=24, body_size=20):
+    rounded(draw, box, 26, bg, LINE, 2)
+    draw.rounded_rectangle((box[0], box[1], box[0] + 10, box[3]), radius=8, fill=accent)
+    text(draw, (box[0] + 34, box[1] + 25), title_value, title_size, INK, True,
+         max_width=box[2] - box[0] - 66)
     if body:
-        add_text(slide, body, x + 0.22, y + 0.58, w - 0.40, h - 0.72, body_size, TEXT_MUTED)
-    return card
+        text(draw, (box[0] + 34, box[1] + 72), body, body_size, MUTED,
+             max_width=box[2] - box[0] - 66, line_gap=1.24)
 
 
-def add_metric(slide, x, y, w, value, label, accent=BLUE):
-    shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(1.25))
-    fill(shape, WHITE)
-    shape.line.color.rgb = LINE
-    shape.line.width = Pt(0.8)
-    add_text(slide, value, x + 0.20, y + 0.15, w - 0.40, 0.55, 28, accent, True, FONT_SERIF)
-    add_text(slide, label, x + 0.20, y + 0.76, w - 0.40, 0.32, 11, TEXT_MUTED, True)
+def metric(draw, box, value, label, color=BLUE, note=None):
+    rounded(draw, box, 28, WHITE, LINE, 2)
+    text(draw, (box[0] + 28, box[1] + 22), value, 54, color, True, True)
+    text(draw, (box[0] + 30, box[1] + 91), label.upper(), 18, MUTED, True)
+    if note:
+        text(draw, (box[0] + 30, box[1] + 127), note, 16, MUTED,
+             max_width=box[2] - box[0] - 58)
 
 
-def add_pill(slide, text, x, y, w, color=BLUE, background=BLUE_PALE):
-    pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(0.34))
-    fill(pill, background)
-    add_text(slide, text, x, y + 0.01, w, 0.28, 9.5, color, True, align=PP_ALIGN.CENTER)
-
-
-def add_base(slide, number, section, title, subtitle=None, source=None):
-    bg = slide.background.fill
-    bg.solid()
-    bg.fore_color.rgb = OFF_WHITE
-    add_text(slide, f"{number:02d} / 10", 11.85, 0.34, 0.95, 0.25, 9.5, TEXT_MUTED, True, align=PP_ALIGN.RIGHT)
-    add_text(slide, f"●  {section.upper()}", 0.62, 0.42, 6.5, 0.30, 11, BLUE, True)
-    add_text(slide, title, 0.62, 0.88, 11.9, 0.64, 25, NAVY, True, FONT_SERIF)
+def title(draw, value, subtitle=None, dark=False, y=125):
+    text(draw, (88, y), value, 48, WHITE if dark else NAVY, True, True,
+         max_width=1640, line_gap=1.05)
     if subtitle:
-        add_text(slide, subtitle, 0.62, 1.58, 11.7, 0.42, 12.5, TEXT_MUTED)
-    add_rule(slide, 0.62, 7.10, 12.1)
-    add_text(slide, "HC-UFPE · Assistente de Exames de Imagem", 0.62, 7.18, 6.0, 0.18, 8.5, TEXT_MUTED)
-    if source:
-        add_text(slide, source, 7.0, 7.18, 5.72, 0.18, 8.5, TEXT_MUTED, align=PP_ALIGN.RIGHT)
+        subtitle_y = y + 72 + value.count("\n") * 58
+        text(draw, (88, subtitle_y), subtitle, 23, "#B7CBE2" if dark else MUTED,
+             max_width=1640)
 
 
-def blank(prs):
-    return prs.slides.add_slide(prs.slide_layouts[6])
+def save_slide(img, index):
+    path = RENDER_DIR / f"slide-{index:02d}.png"
+    img.save(path, quality=96)
+    return path
+
+
+def slide_cover():
+    img = canvas(NAVY); d = ImageDraw.Draw(img)
+    d.ellipse((1370, -250, 2170, 550), fill=BLUE)
+    d.ellipse((1520, 560, 2010, 1050), fill=NAVY_2, outline="#1B4875", width=3)
+    d.ellipse((1615, 655, 1915, 955), outline=CYAN, width=8)
+    text(d, (92, 68), "◆  HC-UFPE · DIAGNÓSTICO POR IMAGEM", 20, "#A8BED8", True)
+    pill(d, (92, 158, 430, 210), "TÓPICOS AVANÇADOS 4", WHITE, BLUE, 18)
+    text(d, (92, 295), "Entrega e\ncontinuidade", 76, WHITE, True, True, line_gap=0.98)
+    text(d, (96, 500), "Assistente conversacional de exames de imagem", 30, CYAN, True)
+    text(d, (96, 568), "O que foi construído, como foi validado e o que permanece\naberto para a UDI e para os responsáveis institucionais.", 25, "#C8D8E9", line_gap=1.28)
+    d.line((96, 815, 1240, 815), fill="#31506F", width=2)
+    text(d, (96, 850), "VERSÃO", 16, "#8FA9C4", True)
+    text(d, (96, 884), "entrega-2026-11-30 · commit 1f9e9b9", 21, WHITE, True)
+    text(d, (650, 850), "ESCOPO", 16, "#8FA9C4", True)
+    text(d, (650, 884), "produto · dados · testes · documentação", 21, WHITE, True)
+    text(d, (1765, 800), "12", 72, WHITE, True, True, anchor="mm")
+    text(d, (1765, 875), "SLIDES", 17, "#9BB4CE", True, anchor="mm")
+    return img
+
+
+def slide_problem():
+    img = canvas(CREAM); d = ImageDraw.Draw(img)
+    header(d, 1, "Contexto")
+    title(d, "A informação existe.\nO caminho até ela falha.",
+          "Preparo, jejum, contraste e marcação estavam espalhados entre planilhas, documentos e folhas físicas.")
+    steps = [("01", "Solicitação", "Médico registra no AGHU"),
+             ("02", "Marcação", "Fluxos variam por exame"),
+             ("03", "Orientação", "Informação chega incompleta"),
+             ("04", "Impacto", "Remarcação e vaga perdida")]
+    for i, (n, name, body) in enumerate(steps):
+        x = 92 + i * 448; color = CORAL if i == 3 else BLUE
+        d.ellipse((x, 452, x + 76, 528), fill=color)
+        text(d, (x + 38, 490), n, 22, WHITE, True, anchor="mm")
+        text(d, (x, 560), name, 25, NAVY, True)
+        text(d, (x, 607), body, 19, MUTED, max_width=330)
+        if i < 3:
+            d.line((x + 88, 490, x + 420, 490), fill="#CAD8E8", width=5)
+            d.polygon([(x + 420, 490), (x + 402, 478), (x + 402, 502)], fill="#CAD8E8")
+    rounded(d, (92, 760, 1828, 930), 30, WHITE)
+    text(d, (132, 802), "NECESSIDADE", 17, BLUE, True)
+    text(d, (132, 840), "Centralizar sem inventar.", 34, NAVY, True, True)
+    text(d, (650, 822), "Uma resposta segura precisa mostrar a orientação, a fonte\ne a incerteza quando a validação ainda não existe.", 23, MUTED, line_gap=1.25)
+    footer(d, "docs/checkpoints.md")
+    return img
+
+
+def slide_solution():
+    img = canvas(PALE); d = ImageDraw.Draw(img)
+    header(d, 2, "Solução")
+    title(d, "Uma base. Três perspectivas.",
+          "O mesmo conteúdo é apresentado de acordo com quem pergunta — sem transformar perfil em autenticação.")
+    pill(d, (92, 276, 270, 328), "PACIENTE", BLUE, SKY, 18)
+    pill(d, (286, 276, 506, 328), "PROFISSIONAL", GREEN, MINT, 18)
+    pill(d, (522, 276, 750, 328), "RESPONSÁVEIS", AMBER, CREAM, 18)
+    text(d, (92, 385), "Pergunta natural ou\nseleção guiada", 38, NAVY, True, True, line_gap=1.02)
+    text(d, (92, 510), "A aplicação localiza o exame, explicita variantes e entrega somente o que está cadastrado — com fonte e aviso de pendência.", 23, MUTED, max_width=650, line_gap=1.28)
+    for i, item in enumerate(["linguagem adequada ao perfil", "fallback determinístico", "incerteza declarada"]):
+        y = 690 + i * 54
+        d.ellipse((96, y + 4, 118, y + 26), fill=GREEN)
+        text(d, (107, y + 15), "✓", 15, WHITE, True, anchor="mm")
+        text(d, (136, y), item, 21, INK, True)
+    rounded(d, (900, 235, 1755, 932), 38, WHITE, "#C9D8E8", 3)
+    rounded(d, (930, 268, 1725, 338), 18, NAVY)
+    d.ellipse((962, 291, 982, 311), fill=CYAN)
+    text(d, (1002, 286), "Assistente UDI · HC-UFPE", 20, WHITE, True)
+    pill(d, (1462, 281, 1688, 325), "Paciente", BLUE, SKY, 16)
+    rounded(d, (1190, 386, 1685, 480), 25, BLUE)
+    text(d, (1225, 414), "Preciso de jejum para\nressonância com contraste?", 20, WHITE, max_width=420)
+    rounded(d, (970, 520, 1615, 712), 25, SKY)
+    text(d, (1005, 548), "O jejum desse exame ainda não foi\nreconciliado. Confirme com o setor.", 21, NAVY, True, max_width=560)
+    text(d, (1005, 640), "Fonte · cadastro herdado · validação pendente", 16, BLUE, True)
+    rounded(d, (970, 755, 1685, 862), 20, WHITE, LINE, 2)
+    text(d, (1005, 788), "Digite sua pergunta...", 18, MUTED)
+    d.ellipse((1618, 776, 1666, 824), fill=BLUE)
+    text(d, (1642, 799), "↑", 20, WHITE, True, anchor="mm")
+    footer(d, "docs/requisitos.md")
+    return img
+
+
+def slide_architecture():
+    img = canvas(NAVY); d = ImageDraw.Draw(img)
+    header(d, 3, "Arquitetura", True)
+    title(d, "Determinístico primeiro.", "O modelo interpreta a pergunta; a orientação final vem dos dados locais.", True)
+    boxes = [(92, "01", "INTERFACE", "chat · picker\nperfis · histórico", BLUE),
+             (460, "02", "API", "validação · políticas\nproteção da chave", CYAN),
+             (828, "03", "COMPOSITOR", "catálogo · regras\nitens · conflitos", GREEN),
+             (1196, "04", "RESPOSTA", "texto + fontes\navisos + estado", BLUE)]
+    for i, (x, n, name, body, accent) in enumerate(boxes):
+        rounded(d, (x, 330, x + 298, 520), 26, NAVY_2, "#244869", 2)
+        text(d, (x + 26, 352), n, 18, accent, True)
+        text(d, (x + 26, 392), name, 23, WHITE, True)
+        text(d, (x + 26, 438), body, 19, "#AFC5DB", line_gap=1.25)
+        if i < 3:
+            d.line((x + 312, 425, x + 352, 425), fill="#557696", width=4)
+            d.polygon([(x + 352, 425), (x + 337, 415), (x + 337, 435)], fill="#557696")
+    rounded(d, (1560, 330, 1828, 520), 26, "#12385C", CYAN, 2)
+    text(d, (1586, 352), "GROQ", 23, CYAN, True)
+    text(d, (1586, 398), "opcional", 18, "#AFC5DB", True)
+    text(d, (1586, 438), "extrai campos\nnão redige", 19, WHITE, line_gap=1.2)
+    d.line((609, 560, 609, 650), fill="#557696", width=4)
+    d.polygon([(609, 650), (598, 634), (620, 634)], fill="#557696")
+    rounded(d, (275, 665, 1375, 830), 28, "#0B2340", "#244869", 2)
+    text(d, (310, 695), "DADOS VERSIONADOS", 21, CYAN, True)
+    text(d, (310, 745), "814 exames  ·  75 itens  ·  fontes  ·  conflitos  ·  estados", 27, WHITE, True)
+    text(d, (310, 790), "Sem embeddings, índice vetorial ou banco de conversas.", 18, "#AFC5DB")
+    rounded(d, (1440, 665, 1828, 830), 28, "#221F36", "#4D4968", 2)
+    text(d, (1475, 695), "DECISÃO D-008", 18, "#F2B8BE", True)
+    text(d, (1475, 742), "Claude removido", 25, WHITE, True)
+    text(d, (1475, 785), "Groq é o único modelo", 18, "#BFBBD4")
+    footer(d, "docs/arquitetura-atual-e-dados-de-conversa.md", True)
+    return img
+
+
+def slide_data():
+    img = canvas(WHITE); d = ImageDraw.Draw(img)
+    header(d, 4, "Dados")
+    title(d, "A resposta passou a ter origem.", "Texto livre virou item atômico; conflito virou estado explícito — não uma escolha silenciosa.")
+    metric(d, (92, 300, 480, 500), "814", "exames", BLUE, "catálogo único")
+    metric(d, (515, 300, 903, 500), "75", "itens", GREEN, "preparos padronizados")
+    metric(d, (938, 300, 1326, 500), "9", "decisões", NAVY, "motivo + efeito medido")
+    metric(d, (1361, 300, 1828, 500), "1", "fonte de resposta", AMBER, "orientacoes-preparo.json")
+    rounded(d, (92, 560, 1150, 910), 30, PALE, LINE, 2)
+    text(d, (130, 595), "UM ITEM REGISTRA", 18, BLUE, True)
+    fields = ["tipo", "público", "condição", "prazo", "medicamento", "fonte", "trecho", "estado"]
+    for i, field in enumerate(fields):
+        col, row = i % 4, i // 4; x, y = 130 + col * 240, 660 + row * 88
+        pill(d, (x, y, x + 205, y + 54), field.upper(), NAVY, SKY, 16)
+    text(d, (130, 845), "O mesmo item alimenta resposta, checklist e verificação automática.", 19, MUTED)
+    rounded(d, (1205, 560, 1828, 910), 30, CREAM, "#F0D7AB", 2)
+    text(d, (1245, 598), "CONFLITO PRESERVADO", 18, AMBER, True)
+    text(d, (1245, 650), "“Qual vale?”", 40, NAVY, True, True)
+    text(d, (1245, 725), "As versões aparecem lado a lado.\nA decisão fica com a UDI.", 23, MUTED, line_gap=1.25)
+    pill(d, (1245, 830, 1630, 882), "VALIDAÇÃO PENDENTE", AMBER, "#FFE9BD", 17)
+    footer(d, "docs/padrao-dados.md · docs/decisoes.md")
+    return img
+
+
+def slide_delivery():
+    img = canvas(PALE); d = ImageDraw.Draw(img)
+    header(d, 5, "Entregas")
+    title(d, "Mais que um chatbot.", "O resultado final combina experiência, regras, dados, evidências e documentação de continuidade.")
+    items = [("01", "EXPERIÊNCIA", "picker guiado\nchat responsivo", BLUE, SKY),
+             ("02", "DOIS PERFIS", "paciente\nprofissional", GREEN, MINT),
+             ("03", "CONTEXTO", "continuidade\nentre mensagens", CYAN, "#E4FAFE"),
+             ("04", "CHECKLIST", "fluxo do\ninternado", AMBER, CREAM),
+             ("05", "CONFIABILIDADE", "fallback +\nfontes", NAVY, "#E9EEF5"),
+             ("06", "CONTINUIDADE", "testes + docs\n+ decisões", CORAL, ROSE)]
+    for i, (n, name, body, accent, bg) in enumerate(items):
+        col, row = i % 3, i // 3; x1, y1 = 92 + col * 578, 310 + row * 260
+        rounded(d, (x1, y1, x1 + 530, y1 + 220), 28, bg)
+        text(d, (x1 + 30, y1 + 24), n, 20, accent, True)
+        text(d, (x1 + 30, y1 + 68), name, 21, NAVY, True)
+        text(d, (x1 + 30, y1 + 118), body, 24, INK, True, True, line_gap=1.08)
+        d.ellipse((x1 + 432, y1 + 34, x1 + 488, y1 + 90), fill=accent)
+        text(d, (x1 + 460, y1 + 61), "✓", 22, WHITE, True, anchor="mm")
+    rounded(d, (92, 856, 1828, 930), 22, NAVY)
+    text(d, (960, 893), "Entrega técnica não é homologação clínica.", 23, WHITE, True, anchor="mm")
+    footer(d, "docs/entrega-e-continuidade.md")
+    return img
+
+
+def slide_evidence():
+    img = canvas(NAVY); d = ImageDraw.Draw(img)
+    header(d, 6, "Evidências", True)
+    title(d, "Resultados medidos.\nLimites declarados.", "Testes verificam o comportamento contra o cadastro — não a validade clínica do cadastro.", True)
+    rounded(d, (92, 365, 730, 865), 34, BLUE)
+    text(d, (140, 410), "47/47", 112, WHITE, True, True)
+    text(d, (145, 555), "PERGUNTAS APROVADAS", 22, "#DCEBFF", True)
+    text(d, (145, 610), "3 rodadas publicadas", 28, WHITE, True)
+    d.line((145, 700, 680, 700), fill="#75A3F5", width=2)
+    text(d, (145, 740), "Modelo real + regras\nversionadas", 24, "#DCEBFF", line_gap=1.22)
+    metric(d, (790, 365, 1260, 590), "35", "PRs integrados", CYAN, "histórico técnico preservado")
+    metric(d, (1300, 365, 1828, 590), "25/44", "subtarefas", GREEN, "19 abertas no Linear")
+    rounded(d, (790, 635, 1828, 865), 28, "#102D4C", "#294A6C", 2)
+    text(d, (830, 670), "O QUE A CONFERÊNCIA COBRE", 18, CYAN, True)
+    text(d, (830, 716), "doses · marcas · itens obrigatórios · conflitos · fontes\njejum · restrições · comportamento por perfil", 23, WHITE, line_gap=1.26)
+    pill(d, (830, 805, 1210, 855), "0 FALHAS DE CONFORMIDADE", GREEN, "#D9F5EA", 16)
+    footer(d, "evaluation/ · docs/conferencia-respostas.md", True)
+    return img
+
+
+def slide_decisions():
+    img = canvas(WHITE); d = ImageDraw.Draw(img)
+    header(d, 7, "Histórico técnico")
+    title(d, "Decidir, medir, registrar.", "Nove decisões documentam alternativas, motivos e o efeito observado no sistema.")
+    d.line((230, 360, 1690, 360), fill=LINE, width=8)
+    events = [(230, "D-001", "MEDICAMENTOS", "Paciente sem dose;\nprofissional com fonte."),
+              (710, "D-004–007", "MIGRAÇÃO", "Modalidades passam\nà fonte única."),
+              (1190, "D-008", "ARQUITETURA", "Claude removido;\nGroq só interpreta."),
+              (1690, "D-009", "RESTRIÇÕES", "Fatos também viram\nitens padronizados.")]
+    for i, (x, code, name, body) in enumerate(events):
+        accent = [BLUE, GREEN, AMBER, CORAL][i]
+        d.ellipse((x - 26, 334, x + 26, 386), fill=accent)
+        text(d, (x, 360), str(i + 1), 18, WHITE, True, anchor="mm")
+        pill(d, (x - 90, 420, x + 90, 470), code, accent,
+             SKY if i == 0 else MINT if i == 1 else CREAM if i == 2 else ROSE, 16)
+        text(d, (x, 510), name, 20, NAVY, True, anchor="ma")
+        text(d, (x, 558), body, 21, MUTED, anchor="ma", align="center", line_gap=1.2)
+    rounded(d, (92, 800, 1828, 920), 26, PALE)
+    text(d, (130, 832), "PRINCÍPIO CONSTANTE", 17, BLUE, True)
+    text(d, (420, 828), "preservar evidência  ·  declarar incerteza  ·  comparar antes/depois", 28, NAVY, True)
+    footer(d, "docs/decisoes.md")
+    return img
+
+
+def slide_open():
+    img = canvas(CREAM); d = ImageDraw.Draw(img)
+    header(d, 8, "Decisões abertas")
+    text(d, (92, 135), "Não houve reunião final.", 58, NAVY, True, True)
+    text(d, (92, 225), "Logo, não houve homologação.", 32, CORAL, True)
+    text(d, (92, 292), "A equipe documentou perguntas e alternativas, mas não decidiu em nome da UDI.", 23, MUTED, max_width=1500)
+    topics = [("Conteúdo clínico", "preparos · medicamentos · doses"),
+              ("Documentos", "versões vigentes · conflitos"),
+              ("Fluxo institucional", "internado · responsáveis"),
+              ("Golden truth", "casos · respostas · referências"),
+              ("Privacidade", "retenção · acesso · exclusão"),
+              ("Disponibilização", "quem pode usar · em qual contexto")]
+    for i, (name, body) in enumerate(topics):
+        col, row = i % 3, i // 3; x, y = 92 + col * 578, 430 + row * 220
+        rounded(d, (x, y, x + 530, y + 178), 26, WHITE, "#F0D7AB", 2)
+        text(d, (x + 30, y + 28), name, 23, NAVY, True)
+        text(d, (x + 30, y + 79), body, 19, MUTED, max_width=455)
+        pill(d, (x + 30, y + 124, x + 240, y + 162), "PENDENTE", AMBER, "#FFE9BD", 14)
+    rounded(d, (92, 890, 1828, 958), 20, AMBER)
+    text(d, (960, 924), "PENDÊNCIA EXTERNA  ≠  FALHA TÉCNICA", 22, WHITE, True, anchor="mm")
+    footer(d, "docs/requisitos.md · Linear")
+    return img
+
+
+def slide_limits():
+    img = canvas(PALE); d = ImageDraw.Draw(img)
+    header(d, 9, "Limites")
+    title(d, "O que ainda impede chamar de “pronto”.", "Separar pendência técnica de decisão institucional evita promessas incorretas.")
+    card(d, (92, 300, 930, 875), "TÉCNICO", "", BLUE, WHITE, 25, 21)
+    card(d, (990, 300, 1828, 875), "EXTERNO / INSTITUCIONAL", "", AMBER, WHITE, 25, 21)
+    left = ["CI automatizada por PR", "guardrails e testes de interface", "instrumentação com privacidade", "avaliação humana e conjunto cego"]
+    right = ["fontes e conflitos aprovados", "fluxo do internado validado", "política de histórico e terceiros", "autorização de uso do protótipo"]
+    for i, item in enumerate(left):
+        y = 410 + i * 100
+        d.ellipse((136, y + 3, 164, y + 31), fill=BLUE)
+        text(d, (150, y + 17), str(i + 1), 15, WHITE, True, anchor="mm")
+        text(d, (188, y), item, 22, INK, True, max_width=650)
+    for i, item in enumerate(right):
+        y = 410 + i * 100
+        d.ellipse((1034, y + 3, 1062, y + 31), fill=AMBER)
+        text(d, (1048, y + 17), str(i + 1), 15, WHITE, True, anchor="mm")
+        text(d, (1086, y), item, 22, INK, True, max_width=650)
+    pill(d, (92, 905, 650, 955), "WINDOWS: CRLF/LF DOCUMENTADO", MUTED, "#E9EEF5", 15)
+    text(d, (690, 913), "239 testes passam; 3 comparações de Markdown são sensíveis à quebra de linha.", 18, MUTED)
+    footer(d, "docs/entrega-e-continuidade.md")
+    return img
+
+
+def slide_roadmap():
+    img = canvas(WHITE); d = ImageDraw.Draw(img)
+    header(d, 10, "Continuidade")
+    title(d, "Validar antes de expandir.", "A próxima equipe já tem o caminho, as evidências e as perguntas que precisam de resposta.")
+    steps = [("1", "REUNIR", "conflitos e perguntas\ncom a UDI", BLUE),
+             ("2", "REGISTRAR", "responsável · data\n· evidência", CYAN),
+             ("3", "ATUALIZAR", "dados sem apagar\no histórico", GREEN),
+             ("4", "VALIDAR", "automação +\nrevisão humana", AMBER),
+             ("5", "PUBLICAR", "nova versão\nidentificável", CORAL)]
+    for i, (n, name, body, accent) in enumerate(steps):
+        x = 92 + i * 350
+        d.ellipse((x + 93, 325, x + 177, 409), fill=accent)
+        text(d, (x + 135, 367), n, 25, WHITE, True, anchor="mm")
+        if i < 4:
+            d.line((x + 190, 367, x + 330, 367), fill=LINE, width=5)
+            d.polygon([(x + 330, 367), (x + 314, 356), (x + 314, 378)], fill=LINE)
+        text(d, (x + 135, 465), name, 20, NAVY, True, anchor="ma")
+        text(d, (x + 135, 515), body, 20, MUTED, anchor="ma", align="center", line_gap=1.23)
+    rounded(d, (92, 735, 1828, 920), 32, NAVY)
+    text(d, (132, 775), "PRÓXIMO AVANÇO", 17, CYAN, True)
+    text(d, (132, 820), "menos funcionalidades novas, mais validação e governança.", 37, WHITE, True, True)
+    pill(d, (1450, 800, 1768, 860), "docs/README.md", NAVY, WHITE, 17)
+    footer(d, "docs/entrega-e-continuidade.md")
+    return img
+
+
+def slide_closing():
+    img = canvas(NAVY); d = ImageDraw.Draw(img)
+    d.ellipse((-280, 680, 350, 1310), fill=BLUE)
+    d.ellipse((1420, -250, 2130, 460), fill=NAVY_2, outline=CYAN, width=7)
+    text(d, (92, 68), "●  ENCERRAMENTO", 20, CYAN, True)
+    text(d, (92, 245), "Produto entregue.\nDecisões preservadas.\nContinuidade preparada.", 58, WHITE, True, True, line_gap=1.08)
+    text(d, (96, 535), "O projeto termina com limites claros — e começa a próxima etapa com contexto suficiente para avançar com segurança.", 25, "#C8D8E9", max_width=1150, line_gap=1.25)
+    d.line((96, 785, 1180, 785), fill="#31506F", width=2)
+    text(d, (96, 825), "DOCUMENTAÇÃO", 16, "#8FA9C4", True)
+    text(d, (96, 862), "docs/README.md", 22, WHITE, True)
+    text(d, (480, 825), "VERSÃO", 16, "#8FA9C4", True)
+    text(d, (480, 862), "entrega-2026-11-30", 22, WHITE, True)
+    rounded(d, (1390, 560, 1818, 878), 30, "#102F52", "#244A70", 2)
+    text(d, (1604, 625), "47/47", 54, WHITE, True, True, anchor="mm")
+    text(d, (1604, 690), "AVALIAÇÃO", 16, "#9BB4CE", True, anchor="mm")
+    text(d, (1604, 770), "814", 46, CYAN, True, True, anchor="mm")
+    text(d, (1604, 825), "EXAMES", 16, "#9BB4CE", True, anchor="mm")
+    return img
+
+
+def make_preview(paths):
+    tw, th, gap = 448, 252, 24
+    sheet = Image.new("RGB", (4 * tw + 5 * gap, 3 * th + 4 * gap), "#D7DEE8")
+    for i, path in enumerate(paths):
+        image = Image.open(path).resize((tw, th), Image.Resampling.LANCZOS)
+        x = gap + (i % 4) * (tw + gap); y = gap + (i // 4) * (th + gap)
+        sheet.paste(image, (x, y))
+    sheet.save(PREVIEW)
+
+
+def make_pptx(paths):
+    prs = Presentation(); prs.slide_width = Inches(13.333333); prs.slide_height = Inches(7.5)
+    for path in paths:
+        slide = prs.slides.add_slide(prs.slide_layouts[6])
+        slide.shapes.add_picture(str(path), 0, 0, width=prs.slide_width, height=prs.slide_height)
+    prs.save(OUTPUT)
 
 
 def build():
-    prs = Presentation()
-    prs.slide_width = Inches(13.333)
-    prs.slide_height = Inches(7.5)
-
-    # Capa
-    slide = blank(prs)
-    bg = slide.background.fill
-    bg.solid(); bg.fore_color.rgb = NAVY
-    side = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(10.55), 0, Inches(2.78), Inches(7.5))
-    fill(side, NAVY_2)
-    add_text(slide, "◆  HC-UFPE · DIAGNÓSTICO POR IMAGEM", 0.72, 0.58, 6.7, 0.32, 11, RGBColor(0xAE, 0xC3, 0xE6), True)
-    add_pill(slide, "TÓPICOS AVANÇADOS 4", 0.72, 1.22, 2.35, WHITE, BLUE)
-    add_text(slide, "Entrega e continuidade", 0.72, 2.05, 9.1, 0.78, 34, WHITE, True, FONT_SERIF)
-    add_text(slide, "Assistente conversacional de exames de imagem", 0.72, 2.88, 9.0, 0.52, 21, RGBColor(0x7F, 0xB0, 0xF2), True)
-    add_text(slide, "O que foi construído, como foi validado e o que permanece aberto para a UDI e para os responsáveis institucionais.", 0.72, 3.62, 8.8, 0.84, 15, BLUE_LIGHT)
-    add_rule(slide, 0.72, 5.45, 8.75, RGBColor(0x2A, 0x45, 0x70))
-    add_text(slide, "VERSÃO", 0.72, 5.67, 1.2, 0.24, 9.5, RGBColor(0xAE, 0xC3, 0xE6), True)
-    add_text(slide, "entrega-2026-11-30 · commit 1f9e9b9", 0.72, 5.98, 4.3, 0.34, 12, WHITE, True)
-    add_text(slide, "ESCOPO", 5.50, 5.67, 1.2, 0.24, 9.5, RGBColor(0xAE, 0xC3, 0xE6), True)
-    add_text(slide, "Produto · dados · testes · documentação", 5.50, 5.98, 4.1, 0.34, 12, WHITE, True)
-    add_text(slide, "01", 11.17, 0.68, 1.4, 0.9, 42, RGBColor(0x7F, 0xB0, 0xF2), True, FONT_SERIF, PP_ALIGN.CENTER)
-    add_text(slide, "PROJETO\nACADÊMICO", 11.05, 1.75, 1.65, 0.72, 10, WHITE, True, align=PP_ALIGN.CENTER)
-    add_text(slide, "Sem homologação\nclínica final", 10.92, 5.75, 1.92, 0.62, 11, BLUE_LIGHT, True, align=PP_ALIGN.CENTER)
-
-    # 1. Problema
-    slide = blank(prs)
-    add_base(slide, 1, "Contexto", "A orientação existe — mas está dispersa.",
-             "O desafio central foi transformar fontes heterogêneas em informação acessível, rastreável e segura.",
-             "Fonte: docs/checkpoints.md")
-    steps = [
-        ("01", "SOLICITAÇÃO", "O médico registra o exame no AGHU."),
-        ("02", "MARCAÇÃO", "Paciente ou enfermagem agenda por fluxos diferentes."),
-        ("03", "ORIENTAÇÃO", "Jejum, preparo e documentos podem não chegar completos."),
-        ("04", "IMPACTO", "Remarcação, vaga perdida e aumento da espera."),
-    ]
-    for i, (num, title, body) in enumerate(steps):
-        x = 0.62 + i * 3.08
-        add_card(slide, x, 2.30, 2.78, 2.12, f"{num}  {title}", body, BLUE if i < 3 else RED,
-                 WHITE if i < 3 else RED_PALE, 13, 12)
-        if i < 3:
-            add_text(slide, "→", x + 2.80, 3.08, 0.28, 0.35, 17, BLUE, True, align=PP_ALIGN.CENTER)
-    add_card(slide, 0.62, 4.80, 5.90, 1.42, "NECESSIDADE IDENTIFICADA",
-             "Centralizar catálogo, preparos, fontes, conflitos e fluxos sem inventar informação ausente.", BLUE, BLUE_PALE, 13, 13)
-    add_card(slide, 6.75, 4.80, 5.90, 1.42, "RESTRIÇÃO DO PROJETO",
-             "Sem acesso a usuários finais e sem integração com AGHU; validação dependia dos profissionais responsáveis.", AMBER, AMBER_PALE, 13, 13)
-
-    # 2. Requisitos
-    slide = blank(prs)
-    add_base(slide, 2, "Requisitos", "Uma mesma base, três formas de uso.",
-             "A interface adapta o conteúdo ao público, mas perfil não significa autenticação.",
-             "Fonte: docs/requisitos.md")
-    add_card(slide, 0.62, 2.25, 3.82, 2.55, "PACIENTE",
-             "• seleção guiada do exame\n• linguagem acessível\n• preparo e documentos\n• aviso quando falta informação\n• sem dose ou decisão de prescrição", BLUE, WHITE, 15, 12.5)
-    add_card(slide, 4.76, 2.25, 3.82, 2.55, "PROFISSIONAL",
-             "• código AGHU e fonte\n• condições do paciente\n• checklist do internado\n• dose conforme a folha\n• conflitos e pendências visíveis", GREEN, WHITE, 15, 12.5)
-    add_card(slide, 8.90, 2.25, 3.82, 2.55, "UDI / RESPONSÁVEIS",
-             "• validar documentos vigentes\n• resolver conflitos\n• aprovar associações\n• definir retenção e acesso\n• registrar responsável e data", AMBER, WHITE, 15, 12.5)
-    add_text(slide, "PRINCÍPIOS", 0.62, 5.25, 1.5, 0.25, 10, TEXT_MUTED, True)
-    for i, (label, width) in enumerate([("Fonte visível", 1.72), ("Fallback seguro", 1.78), ("Sem conhecimento externo", 2.40), ("Responsivo", 1.40), ("Dados versionados", 1.86)]):
-        x = 0.62 + sum([1.72,1.78,2.40,1.40,1.86][:i]) + 0.16*i
-        add_pill(slide, label, x, 5.68, width)
-
-    # 3. Produto
-    slide = blank(prs)
-    add_base(slide, 3, "Solução", "Do exame escolhido à orientação rastreável.",
-             "O modelo interpreta a pergunta; a resposta final vem dos dados locais e das regras versionadas.",
-             "Fonte: README.md · docs/arquitetura-atual-e-dados-de-conversa.md")
-    flow = [
-        ("1", "PERFIL", "Paciente ou profissional"),
-        ("2", "EXAME", "Picker ou texto livre"),
-        ("3", "INTERPRETAÇÃO", "Campos validados"),
-        ("4", "RESPOSTA", "Itens + regras + fontes"),
-        ("5", "CONTINUIDADE", "Histórico local"),
-    ]
-    for i, (num, title, body) in enumerate(flow):
-        x = 0.62 + i * 2.45
-        circle = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(2.35), Inches(0.48), Inches(0.48))
-        fill(circle, BLUE)
-        add_text(slide, num, x, 2.42, 0.48, 0.25, 12, WHITE, True, align=PP_ALIGN.CENTER)
-        add_text(slide, title, x, 3.05, 2.10, 0.28, 11, NAVY, True)
-        add_text(slide, body, x, 3.46, 2.10, 0.55, 11.5, TEXT_MUTED)
-        if i < 4:
-            add_rule(slide, x + 0.55, 2.58, 1.72, BLUE_LIGHT, 0.04)
-    add_card(slide, 0.62, 4.72, 3.82, 1.28, "SELETOR GUIADO",
-             "Usa diretamente a sigla e a modalidade escolhidas.", BLUE, BLUE_PALE, 12.5, 11.5)
-    add_card(slide, 4.76, 4.72, 3.82, 1.28, "TEXTO LIVRE",
-             "Groq extrai campos; saída inválida volta ao caminho determinístico.", GREEN, GREEN_PALE, 12.5, 11.5)
-    add_card(slide, 8.90, 4.72, 3.82, 1.28, "SEM BANCO DE CHAT",
-             "Conversas ficam no navegador; não há conta nem sincronização.", AMBER, AMBER_PALE, 12.5, 11.5)
-
-    # 4. Arquitetura
-    slide = blank(prs)
-    add_base(slide, 4, "Arquitetura", "Determinístico primeiro. Modelo apenas quando ajuda.",
-             "Sem embeddings, índice vetorial ou servidor próprio de banco de dados.",
-             "Fonte: docs/arquitetura-atual-e-dados-de-conversa.md")
-    layers = [
-        (2.20, "INTERFACE NEXT.JS", "Chat · picker · perfis · histórico · checklist", BLUE_PALE, BLUE),
-        (3.30, "ROUTE HANDLER", "Validação · políticas · escolha do caminho · proteção da chave", WHITE, NAVY_2),
-        (4.40, "COMPOSITOR DETERMINÍSTICO", "Catálogo + itens padronizados + conflitos + fontes", GREEN_PALE, GREEN),
-        (5.50, "DADOS VERSIONADOS", "exames.json · orientacoes-preparo.json · fontes.json · conflitos.json", WHITE, BLUE_DARK),
-    ]
-    for y, title, body, bg_color, accent in layers:
-        box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.85), Inches(y), Inches(8.00), Inches(0.82))
-        fill(box, bg_color); box.line.color.rgb = LINE
-        add_text(slide, title, 1.10, y + 0.14, 2.55, 0.25, 11.5, accent, True)
-        add_text(slide, body, 3.65, y + 0.14, 4.90, 0.35, 11.5, TEXT_MUTED)
-        if y < 5.5:
-            add_text(slide, "↓", 4.62, y + 0.79, 0.45, 0.24, 13, BLUE, True, align=PP_ALIGN.CENTER)
-    add_card(slide, 9.28, 2.20, 3.18, 1.55, "GROQ · OPCIONAL",
-             "Interpreta até 4 mensagens recentes e a pergunta atual. Não redige o preparo.", BLUE, BLUE_PALE, 12.5, 11)
-    add_card(slide, 9.28, 4.02, 3.18, 1.55, "VERCEL",
-             "Hospedagem serverless e Analytics. Retenção de logs depende da conta.", NAVY_2, WHITE, 12.5, 11)
-    add_card(slide, 9.28, 5.84, 3.18, 0.74, "CLAUDE REMOVIDO",
-             "Decisão D-008", RED, RED_PALE, 11.5, 10.5)
-
-    # 5. Dados
-    slide = blank(prs)
-    add_base(slide, 5, "Dados", "Fonte única, itens atômicos e conflitos preservados.",
-             "A migração reduziu texto livre e tornou as respostas verificáveis contra os dados.",
-             "Fonte: docs/padrao-dados.md · docs/decisoes.md")
-    add_metric(slide, 0.62, 2.20, 2.72, "814", "EXAMES NO CATÁLOGO")
-    add_metric(slide, 3.58, 2.20, 2.72, "75", "ITENS PADRONIZADOS", GREEN)
-    add_metric(slide, 6.54, 2.20, 2.72, "9", "DECISÕES REGISTRADAS", NAVY_2)
-    add_metric(slide, 9.50, 2.20, 2.72, "1", "FONTE DE RESPOSTA", AMBER)
-    add_card(slide, 0.62, 3.86, 3.82, 2.02, "CADA ITEM REGISTRA",
-             "tipo · público · condição · prazo · medicamento · indispensabilidade · fonte · trecho · estado", BLUE, WHITE, 13, 12)
-    add_card(slide, 4.76, 3.86, 3.82, 2.02, "ESTADOS EXPLÍCITOS",
-             "documental pendente · conflito pendente · sem fonte localizada · aprovação e vigência", GREEN, WHITE, 13, 12)
-    add_card(slide, 8.90, 3.86, 3.82, 2.02, "REGRA DE SEGURANÇA",
-             "Versões divergentes ficam lado a lado. O sistema não escolhe sozinho qual orientação clínica vale.", AMBER, AMBER_PALE, 13, 12)
-
-    # 6. Entregas
-    slide = blank(prs)
-    add_base(slide, 6, "Entregas", "O protótipo virou um produto técnico reproduzível.",
-             "As entregas combinam interface, dados, regras, testes e documentação.",
-             "Fonte: docs/entrega-e-continuidade.md")
-    delivered_left = [
-        "✓  Chat responsivo e seletor guiado",
-        "✓  Perfis paciente e profissional",
-        "✓  Contexto entre mensagens",
-        "✓  Checklist do paciente internado",
-        "✓  Histórico local com exclusão",
-    ]
-    delivered_right = [
-        "✓  Dados padronizados e fonte única",
-        "✓  Referências e conflitos visíveis",
-        "✓  Fallback determinístico",
-        "✓  Avaliação e relatórios versionados",
-        "✓  Arquitetura e decisões documentadas",
-    ]
-    add_card(slide, 0.62, 2.20, 5.86, 3.48, "EXPERIÊNCIA E FLUXO", "", BLUE, WHITE, 14, 12)
-    add_card(slide, 6.78, 2.20, 5.86, 3.48, "CONFIABILIDADE E CONTINUIDADE", "", GREEN, WHITE, 14, 12)
-    for i, item in enumerate(delivered_left):
-        add_text(slide, item, 0.98, 2.95 + i * 0.48, 5.05, 0.30, 12.5, NAVY if i < 4 else TEXT_MUTED, True)
-    for i, item in enumerate(delivered_right):
-        add_text(slide, item, 7.14, 2.95 + i * 0.48, 5.05, 0.30, 12.5, NAVY if i < 4 else TEXT_MUTED, True)
-    add_text(slide, "O que está entregue tecnicamente não equivale a conteúdo homologado pela UDI.", 0.62, 6.08, 12.0, 0.36, 12, AMBER, True, align=PP_ALIGN.CENTER)
-
-    # 7. Validação
-    slide = blank(prs)
-    add_base(slide, 7, "Evidências", "Resultados medidos — com limites declarados.",
-             "Os testes verificam o comportamento contra o cadastro; não validam clinicamente o cadastro.",
-             "Fonte: evaluation/ · docs/conferencia-respostas.md")
-    add_metric(slide, 0.62, 2.20, 2.72, "47/47", "DEV SET · 3 RODADAS", GREEN)
-    add_metric(slide, 3.58, 2.20, 2.72, "35", "PRS INTEGRADOS", BLUE)
-    add_metric(slide, 6.54, 2.20, 2.72, "25/44", "SUBTAREFAS NO LINEAR", NAVY_2)
-    add_metric(slide, 9.50, 2.20, 2.72, "0", "FALHAS DE CONFORMIDADE", GREEN)
-    add_card(slide, 0.62, 3.88, 5.84, 1.68, "O QUE FOI CONFERIDO",
-             "Doses e marcas ao paciente, itens obrigatórios, avisos de conflito, fontes, jejum, restrições e comportamento por perfil.", BLUE, WHITE, 13, 12)
-    add_card(slide, 6.78, 3.88, 5.84, 1.68, "O QUE NÃO FOI PROVADO",
-             "Vigência clínica das folhas, aprovação institucional, experiência de usuários finais e correção de decisões ainda abertas.", AMBER, AMBER_PALE, 13, 12)
-    add_text(slide, "Windows: 3 comparações de Markdown falham por CRLF/LF; 239 testes passam. Limitação registrada no handoff.", 0.62, 5.92, 12.0, 0.42, 11.5, TEXT_MUTED, True, align=PP_ALIGN.CENTER)
-
-    # 8. Decisões
-    slide = blank(prs)
-    add_base(slide, 8, "Histórico técnico", "Decisões registradas com motivo e efeito medido.",
-             "O registro evita que uma equipe futura repita discussões ou interprete limitações como descuido.",
-             "Fonte: docs/decisoes.md")
-    decisions = [
-        ("D-001", "Medicamentos", "Paciente sem dose; profissional vê folha e fonte."),
-        ("D-002–003", "Correções documentais", "Quantidade para levar e horário do enema reconciliados."),
-        ("D-004–007", "Migração por modalidade", "TC, mama, densitometria, US e RM no formato único."),
-        ("D-008", "Fonte única", "Claude removido; Groq apenas interpreta; textos centralizados."),
-        ("D-009", "Restrições", "Fatos disparados pela pergunta também viraram itens padronizados."),
-    ]
-    for i, (code, title, body) in enumerate(decisions):
-        y = 2.15 + i * 0.86
-        add_pill(slide, code, 0.72, y + 0.04, 1.10, BLUE, BLUE_PALE)
-        add_text(slide, title, 2.12, y, 2.30, 0.28, 12.5, NAVY, True)
-        add_text(slide, body, 4.48, y, 7.72, 0.46, 11.5, TEXT_MUTED)
-        if i < 4:
-            add_rule(slide, 2.12, y + 0.64, 10.10)
-    add_text(slide, "Princípio constante: preservar evidência, declarar incerteza e medir antes/depois.", 0.72, 6.48, 11.9, 0.34, 12.5, BLUE_DARK, True, align=PP_ALIGN.CENTER)
-
-    # 9. Abertas
-    slide = blank(prs)
-    add_base(slide, 9, "Decisões abertas", "Sem reunião final, não houve homologação.",
-             "A equipe técnica documentou perguntas e alternativas, mas não decidiu em nome da UDI.",
-             "Fonte: docs/requisitos.md · Linear")
-    banner = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.62), Inches(2.12), Inches(12.08), Inches(0.82))
-    fill(banner, AMBER_PALE); banner.line.color.rgb = AMBER
-    add_text(slide, "PENDÊNCIA EXTERNA ≠ FALHA TÉCNICA", 0.92, 2.33, 3.35, 0.28, 12.5, AMBER, True)
-    add_text(slide, "As tarefas continuam abertas porque exigem responsável, data e evidência de aprovação.", 4.15, 2.32, 8.15, 0.30, 12, NAVY, True)
-    open_items = [
-        ("Conteúdo clínico", "preparos, medicamentos, doses e associações"),
-        ("Documentos", "versões vigentes e conflitos entre folhas"),
-        ("Fluxo institucional", "paciente internado, responsáveis e uso pelo setor"),
-        ("Golden truth", "casos, respostas e referências aprovadas"),
-        ("Privacidade", "retenção, acesso, exclusão e terceiros"),
-        ("Disponibilização", "quem pode usar o protótipo e em qual contexto"),
-    ]
-    for i, (title, body) in enumerate(open_items):
-        col = i % 2; row = i // 2
-        x = 0.62 + col * 6.18; y = 3.35 + row * 0.94
-        add_card(slide, x, y, 5.90, 0.76, title, body, AMBER, WHITE, 11.5, 10.5)
-
-    # 10. Continuidade
-    slide = blank(prs)
-    add_base(slide, 10, "Continuidade", "Próxima equipe: validar antes de expandir.",
-             "A maior prioridade é fechar decisões com os responsáveis e só então alterar o comportamento publicado.",
-             "Fonte: docs/entrega-e-continuidade.md")
-    roadmap = [
-        ("1", "REUNIR", "Levar conflitos e perguntas consolidadas à UDI."),
-        ("2", "REGISTRAR", "Responsável, função, data e evidência de cada decisão."),
-        ("3", "ATUALIZAR", "Dados e estados sem apagar versões e conflitos anteriores."),
-        ("4", "VALIDAR", "Testes automáticos, modelo real autorizado e revisão humana."),
-        ("5", "PUBLICAR", "Nova versão identificável e documentação atualizada."),
-    ]
-    for i, (num, title, body) in enumerate(roadmap):
-        x = 0.62 + i * 2.45
-        circle = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x + 0.62), Inches(2.30), Inches(0.62), Inches(0.62))
-        fill(circle, BLUE if i < 4 else GREEN)
-        add_text(slide, num, x + 0.62, 2.42, 0.62, 0.24, 13, WHITE, True, align=PP_ALIGN.CENTER)
-        add_text(slide, title, x, 3.20, 1.86, 0.26, 11.5, NAVY, True, align=PP_ALIGN.CENTER)
-        add_text(slide, body, x, 3.66, 1.86, 1.02, 11, TEXT_MUTED, align=PP_ALIGN.CENTER)
-        if i < 4:
-            add_text(slide, "→", x + 1.95, 2.43, 0.42, 0.24, 15, BLUE, True, align=PP_ALIGN.CENTER)
-    add_card(slide, 0.62, 5.26, 3.82, 1.04, "PENDÊNCIA TÉCNICA",
-             "CI, guardrails, Playwright e instrumentação.", BLUE, BLUE_PALE, 11.5, 10.5)
-    add_card(slide, 4.76, 5.26, 3.82, 1.04, "PENDÊNCIA DE DADOS",
-             "Fontes, conflitos, SIGTAP e conjunto cego.", GREEN, GREEN_PALE, 11.5, 10.5)
-    add_card(slide, 8.90, 5.26, 3.82, 1.04, "PENDÊNCIA INSTITUCIONAL",
-             "Homologação, privacidade e governança.", AMBER, AMBER_PALE, 11.5, 10.5)
-
-    # Encerramento
-    slide = blank(prs)
-    bg = slide.background.fill
-    bg.solid(); bg.fore_color.rgb = NAVY
-    add_text(slide, "●  ENCERRAMENTO", 0.72, 0.62, 3.0, 0.28, 11, RGBColor(0x7F, 0xB0, 0xF2), True)
-    add_text(slide, "Produto entregue.\nDecisões preservadas.\nContinuidade preparada.", 0.72, 1.45, 8.6, 2.10, 31, WHITE, True, FONT_SERIF)
-    add_text(slide, "O próximo avanço depende menos de adicionar funcionalidades e mais de validar, governar e manter as informações com os responsáveis.", 0.72, 4.05, 8.45, 0.88, 15, BLUE_LIGHT)
-    add_rule(slide, 0.72, 5.45, 8.55, RGBColor(0x2A, 0x45, 0x70))
-    add_text(slide, "DOCUMENTAÇÃO", 0.72, 5.70, 1.70, 0.22, 9.5, RGBColor(0xAE, 0xC3, 0xE6), True)
-    add_text(slide, "docs/README.md", 0.72, 6.02, 2.5, 0.30, 12, WHITE, True)
-    add_text(slide, "VERSÃO", 4.00, 5.70, 1.10, 0.22, 9.5, RGBColor(0xAE, 0xC3, 0xE6), True)
-    add_text(slide, "entrega-2026-11-30", 4.00, 6.02, 2.7, 0.30, 12, WHITE, True)
-    panel = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(9.80), Inches(1.10), Inches(2.65), Inches(5.20))
-    fill(panel, NAVY_2)
-    add_text(slide, "12", 10.42, 1.62, 1.40, 0.82, 40, RGBColor(0x7F, 0xB0, 0xF2), True, FONT_SERIF, PP_ALIGN.CENTER)
-    add_text(slide, "SLIDES", 10.42, 2.52, 1.40, 0.26, 10, WHITE, True, align=PP_ALIGN.CENTER)
-    add_text(slide, "814", 10.42, 3.35, 1.40, 0.56, 27, WHITE, True, FONT_SERIF, PP_ALIGN.CENTER)
-    add_text(slide, "EXAMES", 10.42, 3.98, 1.40, 0.26, 10, RGBColor(0xAE, 0xC3, 0xE6), True, align=PP_ALIGN.CENTER)
-    add_text(slide, "47/47", 10.27, 4.77, 1.70, 0.56, 26, WHITE, True, FONT_SERIF, PP_ALIGN.CENTER)
-    add_text(slide, "AVALIAÇÃO", 10.27, 5.38, 1.70, 0.26, 10, RGBColor(0xAE, 0xC3, 0xE6), True, align=PP_ALIGN.CENTER)
-
-    prs.save(OUTPUT)
-    print(f"Gerado: {OUTPUT}")
-    print(f"Slides: {len(prs.slides)}")
+    if RENDER_DIR.exists():
+        shutil.rmtree(RENDER_DIR)
+    RENDER_DIR.mkdir(parents=True)
+    slides = [slide_cover(), slide_problem(), slide_solution(), slide_architecture(),
+              slide_data(), slide_delivery(), slide_evidence(), slide_decisions(),
+              slide_open(), slide_limits(), slide_roadmap(), slide_closing()]
+    paths = [save_slide(image, index) for index, image in enumerate(slides, 1)]
+    make_preview(paths); make_pptx(paths)
+    shutil.rmtree(RENDER_DIR)
+    print(f"Gerado: {OUTPUT}"); print(f"Prévia: {PREVIEW}"); print(f"Slides: {len(paths)}")
 
 
 if __name__ == "__main__":
