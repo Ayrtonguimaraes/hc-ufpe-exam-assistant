@@ -15,6 +15,11 @@ Este diretório reúne a documentação necessária para entender a origem, o es
 - [`solution.md`](solution.md): proposta inicial, preservada como documento histórico.
 - [`plano-checkpoint-2026-11.md`](plano-checkpoint-2026-11.md): plano de estabilização utilizado durante o desenvolvimento.
 
+## Apresentações
+
+- [`Apresentacao_Final_HC-UFPE.pptx`](Apresentacao_Final_HC-UFPE.pptx): apresentação final de entrega, evidências, decisões abertas e continuidade.
+- [`Apresentacao_HC-UFPE.pptx`](Apresentacao_HC-UFPE.pptx): apresentação anterior, preservada como registro da evolução do projeto.
+
 ## Dados, fontes e validação
 
 - [`padrao-dados.md`](padrao-dados.md): formato padronizado das orientações de preparo.
