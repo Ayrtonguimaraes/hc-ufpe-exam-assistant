@@ -19,6 +19,7 @@ Este diretório reúne a documentação necessária para entender a origem, o es
 
 - [`Apresentacao_Final_HC-UFPE.pptx`](Apresentacao_Final_HC-UFPE.pptx): apresentação final de entrega, evidências, decisões abertas e continuidade.
 - [`Apresentacao_Final_preview.png`](Apresentacao_Final_preview.png): prévia em mosaico dos 12 slides da apresentação final.
+- [`roteiro-apresentacao-final.md`](roteiro-apresentacao-final.md): fala sugerida por slide, transições e respostas para perguntas prováveis.
 - [`Apresentacao_HC-UFPE.pptx`](Apresentacao_HC-UFPE.pptx): apresentação anterior, preservada como registro da evolução do projeto.
 
 ## Dados, fontes e validação
