@@ -1,6 +1,6 @@
 # Arquitetura atual e dados de conversa
 
-> Estado técnico verificado na `main` no commit `e45dfef` (16/11/2026). Este documento descreve o que o código faz; ele não substitui a aprovação institucional sobre privacidade, retenção ou acesso.
+> Estado técnico verificado na `main` na tag `entrega-2026-11-30`, commit `1f9e9b9`. Este documento descreve o que o código faz; ele não substitui a aprovação institucional sobre privacidade, retenção ou acesso. Não houve reunião final com os responsáveis para decidir esses pontos.
 
 ## 1. Visão geral
 
@@ -25,7 +25,8 @@ Não há índice vetorial nem embeddings na implementação atual.
 | Recuperação | `lib/search.ts` e `lib/conversation-query.ts` | Localizar exames e reutilizar o contexto recente quando necessário |
 | Resposta determinística | `lib/mock-response.ts`, `lib/answer-composer.ts` e `lib/standard-answer.ts` | Montar a resposta a partir do catálogo e das orientações documentadas |
 | Dados padronizados | `data/fontes.json`, `data/orientacoes-preparo.json` e `data/conflitos.json` | Fontes, itens atômicos, estados de validação e conflitos documentais |
-| Dados legados em migração | `data/preparos.json` e `data/documentary-evidence.json` | Cobertura ainda não migrada integralmente para o formato padronizado |
+| Metadados herdados | `data/preparos.json` | Metadados dos grupos e telefones, sem texto de orientação clínica-operacional |
+| Evidências herdadas | `data/documentary-evidence.json` | Hashes das fontes usados pelos verificadores; os fatos foram migrados para o formato padronizado |
 | Avaliação | `evaluation/` e scripts em `scripts/` | Casos, regras, execuções reproduzíveis e relatórios |
 
 ## 3. Fluxo de uma pergunta
