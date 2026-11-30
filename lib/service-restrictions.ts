@@ -2,7 +2,7 @@ import sourcesData from '@/data/fontes.json'
 import standardData from '@/data/orientacoes-preparo.json'
 import { normalize } from './search'
 import type { StandardItem } from './standard-preparation'
-import type { EvidenceReference, Exame } from './types'
+import type { EvidenceReference, Exame, Profile } from './types'
 
 /**
  * Service restrictions and contraindications from the standardized items (data/orientacoes-preparo.json) that
@@ -58,4 +58,9 @@ export function restrictionsForQuestion(question: string, exams: Exame[] = []): 
 export function restrictionsForExams(exams: Exame[]): EvidenceReference[] {
   if (!exams.length || !exams.every(e => e.modalidade === 'ressonancia_magnetica')) return []
   return triggerable.filter(r => r.exibicao === 'bloco-restricoes' && exams.every(e => r.aplicaA.exames?.includes(e.sigla))).map(asEvidence)
+}
+
+/** Restriction wording for the active profile: professionals read about "the patient", not "you". */
+export function evidenceText(fact: Pick<EvidenceReference, 'text' | 'textProfessional'>, profile: Profile): string {
+  return profile === 'professional' ? fact.textProfessional ?? fact.text : fact.text
 }

@@ -1,11 +1,9 @@
 import { it, expect } from "vitest"
 import { POST } from "@/app/api/chat/route"
 import exames from "@/data/exames.json"
-import registry from "@/data/documentary-evidence.json"
 import type { Exame } from "@/lib/types"
 
 const all = exames as Exame[]
-const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 const ask = async (e: Exame) => {
   delete process.env.CLAUDE_API_KEY
   const r = await POST(new Request("http://x/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message: `Como me preparo para ${e.nome_usual.toLowerCase()}?`, profile: "patient", history: [], examSigla: e.sigla, examModalidade: e.modalidade }) }))
@@ -69,13 +67,3 @@ it("nenhuma resposta de tomografia traz dose nem decisão de medicamento (o macr
     expect(b.reply, e.nome).not.toMatch(e.sigla === "ENTTC" ? /metformina|antial[eé]rgico|\bmg\b|polaramine|suspend/i : /metformina|antial[eé]rgico|muvinlax|macrogol|\bmg\b|polaramine|suspend/i)
   }
 }, 120000)
-
-it("a lista de exames de cada fato é exatamente a que sua regra produz", () => {
-  for (const f of registry.facts as any[]) {
-    if (!f.rule) continue
-    const computed = all
-      .filter((e) => e.modalidade === f.rule.modality && f.rule.nameAll.every((t: string) => norm(e.nome).includes(t)) && !(f.rule.nameNone ?? []).some((t: string) => norm(e.nome).includes(t)))
-      .map((e) => e.sigla)
-    expect([...new Set(f.appliesTo)].sort(), f.id).toEqual([...new Set(computed)].sort())
-  }
-})

@@ -37,7 +37,6 @@ export type EvidenceReference = {
  * docs/decisoes.md D-008); `fallback` is the "not registered" message of a pending group.
  */
 export type Preparo = {
-  fact_ids?: string[]
   titulo: string
   status: PreparoStatus
   fallback?: string

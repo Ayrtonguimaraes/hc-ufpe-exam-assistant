@@ -194,3 +194,26 @@ O Ayrton definiu que todo uso de modelo é pelo Groq.
 **Resultado:**
 - **Retrato dos 814 exames, contra o PR #33:** idêntico, exceto o formato da citação no alerta de idade da RM no checklist ("parágrafos 42 e 44" virou "P42 e P44").
 - **Testes:** os de restrições disparadas, peso, idade, alergia e camarão continuam passando.
+
+## D-010 · Limpeza da pasta `data` (30/11/2026)
+
+**Contexto:** depois da D-009, `documentary-evidence.json` tinha a lista de fatos vazia e só repetia os hashes de 4 fontes que já estão em `fontes.json`. O código que lia os fatos (`lib/documentary-evidence.ts`) sempre devolvia lista vazia, e o caminho do chat para grupos sem item ainda carregava ramos para fatos que nunca existiam.
+
+| Ponto | Escolha | Motivo |
+|---|---|---|
+| `documentary-evidence.json` | Removido. As observações que só ele tinha (anotações manuscritas não demonstram vigência; originais guardados fora do repositório) foram para `fontes.json` | Nada mais dependia dos fatos; os hashes já estavam em `fontes.json`, com teste de igualdade |
+| `lib/documentary-evidence.ts` | Removido. `evidenceText` (texto da restrição por perfil) foi para `lib/service-restrictions.ts`; os ramos de fatos saíram de `answer-composer.ts` e `inpatient-checklist.ts`; `fact_ids` saiu do tipo `Preparo` | Código morto |
+| `scripts/verify-documentary-evidence.mjs` | Removido. Duas checagens que só ele fazia foram para `verify-preparation-standard.mjs`, com testes: a de `conflitos.json` (`validateConflicts`: estado, 2 alternativas, preparos existentes, hash da fonte) e a das associações (`validateAssociations`: cada grupo definido à mão bate com `exames.json`). A conferência opcional de um original local virou `--conferir <arquivo>` e vale para qualquer fonte; argumento desconhecido reprova | Eram os únicos lugares com essas checagens. Uma associação sabotada passou em `ingest:check`, então ela não cobre isso |
+| `npm run audit:evidence` | Mantido como atalho para `verify-preparation-standard.mjs` | A D-009 manteve o arquivo porque a tarefa de CI (PRO-35) e `docs/entrega-e-continuidade.md` usam esse comando |
+| `exam-preparation-associations.json` | Mantido | Parece sem uso no chat, mas é entrada de `npm run ingest`: gera o `association_review` de `exames.json` |
+| `status` de `preparos.json` e o nome do arquivo | Não mudaram | O `status` está desatualizado (TC com contraste "pendente" com itens; enema "ok" em conflito), mas ainda pesa em algumas respostas: corrigir é mudança de comportamento, para depois da entrega |
+| `data/README.md` | Novo, com o papel de cada arquivo; um teste exige que a tabela liste exatamente os arquivos da pasta | Impedir que a pasta volte a acumular arquivos sem dono |
+
+**Resultado (execução local, branch `chore/limpeza-pasta-data`):**
+- **Retrato completo, contra a `main` limpa:** idêntico byte a byte. O retrato cobre os 814 exames (resposta JSON inteira, 2 perfis, "qual o preparo?" e "precisa de jejum?", texto livre e 6 checklists), as 47 perguntas do conjunto de desenvolvimento e 8 perguntas extras (enema, biópsia, 130 kg, alergia, metformina).
+- **Conferência automática:** 0 falhas, relatório sem mudança. **Avaliação fallback:** 33/40, respostas idênticas. **`data:check`, `ingest:check` e auditoria do catálogo:** sem mudança.
+- **Testes:** de 242 para 241. Saíram 4 testes de fatos que não existem mais: "registro de fatos vazio", "lista de exames de cada fato bate com a regra" (o `data:check` faz isso para os itens), "fatos duplicados" e "fatos ausentes no preparo". Entraram 3: "os conflitos registrados são válidos", "as associações batem com exames.json; uma divergente reprova" e o que prende `data/README.md` aos arquivos da pasta (reprova com um arquivo novo não listado).
+- **`--conferir`:** os 8 originais locais batem com os hashes de `fontes.json`; um arquivo errado reprova.
+- **Código sem uso (`tsc --noUnusedLocals --noUnusedParameters`):** os mesmos 2 avisos da `main`, nenhum novo.
+- **Não verificado:** testes e2e (Playwright), o caminho com o Groq e o build local completo.
+- **Build local:** falha em `/_global-error` também na `main` limpa (problema do ambiente local com Next.js, não desta mudança); a compilação passa.

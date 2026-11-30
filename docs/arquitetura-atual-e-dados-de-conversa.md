@@ -26,7 +26,7 @@ Não há índice vetorial nem embeddings na implementação atual.
 | Resposta determinística | `lib/mock-response.ts`, `lib/answer-composer.ts` e `lib/standard-answer.ts` | Montar a resposta a partir do catálogo e das orientações documentadas |
 | Dados padronizados | `data/fontes.json`, `data/orientacoes-preparo.json` e `data/conflitos.json` | Fontes, itens atômicos, estados de validação e conflitos documentais |
 | Metadados herdados | `data/preparos.json` | Metadados dos grupos e telefones, sem texto de orientação clínica-operacional |
-| Evidências herdadas | `data/documentary-evidence.json` | Hashes das fontes usados pelos verificadores; os fatos foram migrados para o formato padronizado |
+| Fluxo do internado e associações | `data/inpatient-flow.json` e `data/exam-preparation-associations.json` | Passos do internado com fonte; grupos de preparo definidos à mão na importação do catálogo (ver `data/README.md`) |
 | Avaliação | `evaluation/` e scripts em `scripts/` | Casos, regras, execuções reproduzíveis e relatórios |
 
 ## 3. Fluxo de uma pergunta

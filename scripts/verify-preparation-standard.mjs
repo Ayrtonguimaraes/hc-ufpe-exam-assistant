@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Verifica o padrão de dados de preparo (data/fontes.json + data/orientacoes-preparo.json)
+// Verifica o padrão de dados de preparo (data/fontes.json, data/orientacoes-preparo.json, data/conflitos.json)
 // e gera docs/medicamentos-preparo.md. Uso:
 //   node scripts/verify-preparation-standard.mjs          valida e confere se o documento gerado está atualizado
 //   node scripts/verify-preparation-standard.mjs --write  valida e reescreve o documento gerado
+//   node scripts/verify-preparation-standard.mjs --conferir <arquivo>  confere se um original local é uma versão registrada
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -11,22 +13,50 @@ const text = value => typeof value === 'string' && value.trim().length > 0
 const fail = message => { throw new Error(message) }
 
 /** Every sourceId cited by any data file must exist in data/fontes.json, with the same hash when both record one. */
-export function validateSources({ fontes, evidence, inpatientFlow, conflicts }) {
+export function validateSources({ fontes, inpatientFlow, conflicts }) {
   const sources = fontes?.sources ?? fail('fontes.json sem "sources"')
   for (const [id, source] of Object.entries(sources)) {
     if (!text(source.title) || !text(source.kind)) fail(`Fonte sem título ou tipo: ${id}`)
     if (source.sha256 !== null && !/^[a-f0-9]{64}$/.test(source.sha256 ?? '')) fail(`SHA-256 inválido: ${id}`)
   }
   const cited = [
-    ...evidence.facts.map(f => f.sourceId),
-    ...Object.keys(evidence.sources),
     ...conflicts.conflitos.flatMap(c => c.alternatives.map(a => a.sourceId)),
     ...Object.keys(inpatientFlow.sources ?? {}),
     ...JSON.stringify(inpatientFlow).match(/"sourceId":"[^"]+"/g)?.map(m => m.slice(12, -1)) ?? [],
   ]
   for (const id of new Set(cited)) if (!sources[id]) fail(`Fonte citada e não registrada em data/fontes.json: ${id}`)
-  for (const [id, source] of Object.entries(evidence.sources)) {
-    if (source.sha256 && sources[id].sha256 !== source.sha256) fail(`Hash divergente entre fontes.json e documentary-evidence.json: ${id}`)
+}
+
+/**
+ * data/conflitos.json: each conflict between sheets names known preparation groups, at least two alternatives while
+ * pending (each with source, locator, quote and text, from a source with a valid hash) and, once resolved, the decision.
+ */
+export function validateConflicts({ conflicts, fontes, preparations }) {
+  if (conflicts?.version !== 1 || !Array.isArray(conflicts.conflitos)) fail('Registro de conflitos inválido: requer version 1 e array conflitos')
+  const ids = new Set()
+  for (const conflict of conflicts.conflitos) {
+    if (!text(conflict?.id) || ids.has(conflict.id)) fail(`ID de conflito inválido ou duplicado: ${conflict?.id}`)
+    ids.add(conflict.id)
+    if (!['pending-udi', 'resolvido'].includes(conflict.status)) fail(`Estado de conflito inválido: ${conflict.id}`)
+    if (!Array.isArray(conflict.preparo_ids) || !conflict.preparo_ids.length || conflict.preparo_ids.some(id => !Object.hasOwn(preparations, id))) fail(`Preparo de conflito ausente: ${conflict.id}`)
+    if (!Array.isArray(conflict.alternatives) || (conflict.status === 'pending-udi' && conflict.alternatives.length < 2)) fail(`Alternativas de conflito insuficientes: ${conflict.id}`)
+    for (const alternative of conflict.alternatives) {
+      if (!alternative || !['sourceId', 'locator', 'quote', 'text'].every(field => text(alternative[field])) || !Object.hasOwn(fontes.sources, alternative.sourceId)) fail(`Alternativa de conflito inválida: ${conflict.id}`)
+      const hash = fontes.sources[alternative.sourceId]?.sha256
+      if (typeof hash !== 'string' || !/^[a-f0-9]{64}$/i.test(hash)) fail(`SHA-256 de fonte de conflito inválido: ${conflict.id}/${alternative.sourceId}`)
+    }
+    if (conflict.status === 'resolvido' && (!text(conflict.decision) || !text(conflict.resolvedAt))) fail(`Resolução de conflito incompleta: ${conflict.id}`)
+  }
+}
+
+/**
+ * data/exam-preparation-associations.json is an input of the catalog import: each hand-set group must name an exam
+ * of the catalog and match the preparo_id written into exames.json. `npm run ingest:check` does not compare them.
+ */
+export function validateAssociations({ associations, exams, preparations }) {
+  for (const [key, binding] of Object.entries(associations.bindings)) {
+    const exam = exams.find(e => `${e.modalidade}:${e.sigla}` === key)
+    if (!exam || exam.preparo_id !== binding.preparo_id || !Object.hasOwn(preparations, binding.preparo_id)) fail(`Associação inconsistente com exames.json: ${key}`)
   }
 }
 
@@ -132,13 +162,18 @@ function runCli() {
   const data = {
     fontes: read('data/fontes.json'),
     standard: read('data/orientacoes-preparo.json'),
-    evidence: read('data/documentary-evidence.json'),
     inpatientFlow: read('data/inpatient-flow.json'),
     conflicts: read('data/conflitos.json'),
     exams: read('data/exames.json'),
     preparations: read('data/preparos.json').preparos,
+    associations: read('data/exam-preparation-associations.json'),
   }
+  const args = process.argv.slice(2)
+  const known = args.every((a, i) => a === '--write' || a === '--conferir' || args[i - 1] === '--conferir')
+  if (!known || (args.includes('--conferir') && !args[args.indexOf('--conferir') + 1])) fail('Uso: verify-preparation-standard.mjs [--write] [--conferir <arquivo>]')
   validateSources(data)
+  validateConflicts(data)
+  validateAssociations(data)
   const itens = validateItems(data)
   const report = buildMedicationReport(data)
   const reportUrl = new URL('../docs/medicamentos-preparo.md', import.meta.url)
@@ -146,6 +181,15 @@ function runCli() {
   else if (readFileSync(reportUrl, 'utf8') !== report) fail('docs/medicamentos-preparo.md está desatualizado: rode com --write')
   const by = key => Object.entries(itens.reduce((acc, i) => ({ ...acc, [i[key]]: (acc[i[key]] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(', ')
   console.log(`Padrão verificado: ${Object.keys(data.fontes.sources).length} fontes, ${itens.length} itens (${by('estado')}).`)
+  // Optional local check of an original document (kept outside the repository): its hash must be a registered source.
+  const file = process.argv[process.argv.indexOf('--conferir') + 1]
+  if (process.argv.includes('--conferir')) {
+    const hash = createHash('sha256').update(readFileSync(file)).digest('hex')
+    const match = Object.entries(data.fontes.sources).filter(([, s]) => s.sha256 === hash).map(([id]) => id)
+    if (!match.length) fail(`${file} não corresponde a nenhuma versão registrada em data/fontes.json`)
+    console.log(`Documento conferido: mesma versão de ${match.join(', ')}.`)
+  }
+  console.log(`Conflitos pendentes de decisão da UDI: ${data.conflicts.conflitos.filter(c => c.status === 'pending-udi').length}.`)
   console.log(`Medicamentos: ${itens.filter(i => i.medicamento).length} itens; indispensáveis (classe A): ${itens.filter(i => i.medicamento?.classe === 'A').length}.`)
 }
 

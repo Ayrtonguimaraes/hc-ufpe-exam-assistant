@@ -1,7 +1,5 @@
 import { it, expect } from 'vitest'
 import { generateMockResponse } from './mock-response'
-import { factsForExam } from './documentary-evidence'
-import registry from '@/data/documentary-evidence.json'
 import conflicts from '@/data/conflitos.json'
 import exams from '@/data/exames.json'
 import preparationData from '@/data/preparos.json'
@@ -19,11 +17,6 @@ it('biópsias, transvaginal, parede abdominal e peça cirúrgica não herdam pre
   expect(r.reply).toMatch(/confirme/i)
  }
  expect(exams.find(e=>e.sigla==='MAMPC')!.preparo_id).toBe('mamografia_pendente')
-})
-// D-009 (29/11/2026): every fact became a standardized item; the registry keeps only the source hashes.
-it('o registro de fatos está vazio: toda evidência vem do formato único', () => {
- expect(registry.facts).toEqual([])
- for(const e of exams) expect(factsForExam(e,preparations.preparos[e.preparo_id])).toEqual([])
 })
 
 it('pedido genérico não recupera procedimentos especializados; pedido explícito mantém o encaminhamento', () => {
@@ -43,14 +36,9 @@ it('vias urinárias recupera o exame geral correto mesmo após retirar a associa
 
 
 
-it('preserva os grupos de enema e RXHIS sem fatos enquanto há conflitos pendentes', () => {
+it('os grupos de enema e RXHIS continuam ligados a conflitos pendentes', () => {
  for (const preparationId of ['rx_histerossalpingografia', 'rx_enema_opaco_adulto', 'rx_enema_opaco_crianca']) {
   expect(conflicts.conflitos.some(conflict => conflict.status === 'pending-udi' && conflict.preparo_ids.includes(preparationId))).toBe(true)
-  expect(preparations.preparos[preparationId].fact_ids ?? []).toEqual([])
-  const affected = exams.filter(exam => exam.preparo_id === preparationId)
-  for (const exam of affected) {
-   expect(factsForExam(exam, preparations.preparos[preparationId])).toEqual([])
-  }
  }
  expect(exams.find(exam => exam.sigla === 'RXHIS')!.preparo_id).toBe('rx_histerossalpingografia')
 })
