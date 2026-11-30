@@ -217,3 +217,30 @@ O Ayrton definiu que todo uso de modelo é pelo Groq.
 - **Código sem uso (`tsc --noUnusedLocals --noUnusedParameters`):** os mesmos 2 avisos da `main`, nenhum novo.
 - **Não verificado:** testes e2e (Playwright), o caminho com o Groq e o build local completo.
 - **Build local:** falha em `/_global-error` também na `main` limpa (problema do ambiente local com Next.js, não desta mudança); a compilação passa.
+
+## D-011 · Enema opaco: preparo de adulto e aviso para criança (30/11/2026)
+
+**Contexto:** no checkpoint de 16/11 a professora pediu para distinguir o enema de adulto e de criança. As folhas divergem:
+- **Adulto:** a folha escaneada p4 (versão 2, sem simeticona) e a folha de RX contrastados p7 (versão 1, com simeticona e dieta mais restrita).
+- **Criança:** a versão 2 diz "criança não precisa realizar preparo"; a folha de RX contrastados p1 traz dieta, bisacodil e jejum de 6 horas a partir de 7 anos.
+- **PDF oficial:** o PDF publicado na página "Preparo de exames" do site do HC-UFPE (`PREPAROENEMAOPACOsite.pdf`, 01/09/2022) tem o mesmo texto da versão 2.
+
+Até aqui, o paciente recebia só "há versões diferentes, peça a folha", e o profissional via as versões misturadas.
+
+| Ponto | Escolha | Motivo |
+|---|---|---|
+| Qual versão de adulto mostrar | A versão 2, com o PDF do site registrado como fonte adicional (`site-hc-enema-2022`) | É a que o hospital publica ao público; a versão 1 aparece ao profissional como "outra folha para adulto", e o paciente é avisado de que existe outra folha |
+| Criança | Não dar instruções ao paciente: dizer que as folhas não concordam, não usar o preparo de adulto e confirmar com o setor antes de laxante ou jejum. Ao profissional, as duas folhas lado a lado, e o aviso de que abaixo de 7 anos nenhuma folha orienta | Metade de uma divergência é fácil de seguir sozinha (pular o preparo ou dar laxante). A primeira versão listava as duas ao paciente, e o caso DOC-03 da avaliação reprovou: a regra proíbe citar a dispensa ao paciente |
+| Quando é criança | Palavra de criança (criança, filho, bebê, pediátrico…) ou idade abaixo de 18 anos; a idade prevalece ("filho de 30 anos" é adulto). "E se for criança?" logo depois de uma pergunta sobre o enema também vale | Responsável pergunta assim |
+| "Leite de magnésia" no item `rx-enema-v2-laxantes` | Trocado por "hidróxido de magnésio" (o princípio ativo); a dose da folha, com o nome original, continua para o profissional | A conferência acusou marca ao paciente (D-001) |
+| Horários dos laxantes ao paciente | Mantidos ("às 20h", "às 10h e às 21h"), sem quantidade | O que o paciente precisa seguir é o horário; a dose é que fica com o médico (D-001), e a conferência trata como dose só quantidade e "de N em N horas" |
+| Dose da folha pediátrica ao profissional | Exceção registrada em `evaluation/conferencia-excecoes.json` | A checagem "dose de adulto em exame pediátrico" não distingue a dose da própria folha pediátrica |
+
+**Os conflitos continuam pendentes** (`rx-enema-opaco-adulto-versao` e `rx-enema-opaco-pediatrico-preparo`, PRO-34). Isto não é homologação clínica: a UDI decide.
+
+**Resultado (local):**
+- **Retrato contra a `main`:** só mudaram as 5 respostas de enema (4 perguntas extras e a X6). Os 814 exames e as outras 46 perguntas ficaram idênticos.
+- **Conferência automática:** 1.634 respostas (enema adulto nos dois perfis, criança só nas checagens de dose e marca); 1 achado com exceção registrada.
+- **Avaliação fallback:** 33/40, com as mesmas falhas da `main` nos casos de enema (GT-17 e GT-18 dependem de critérios antigos de fonte e cronograma).
+- **Testes e build:** 243 testes (os 241 da `main` depois da D-010, mais 2 do enema), `tsc`, `data:check`, `ingest:check` e build ok.
+- **e2e:** 12/13 nas 2 rodadas, com a mesma falha intermitente do campo de mensagem.

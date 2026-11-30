@@ -58,6 +58,14 @@
       "sha256": "7831ddb32cad3a72141b707ccb8c157c1a2789fe3d718d47555330fab87fbae0",
       "note": "Página 2 de Exames escaneados 2.pdf; mesmo arquivo de scanned-2026-11-09."
     },
+    "site-hc-enema-2022": {
+      "title": "PREPAROENEMAOPACOsite.pdf (página Preparo de exames do site do HC-UFPE, gov.br/ebserh)",
+      "kind": "pdf-site-oficial",
+      "sha256": "189df4489d37171750ea1fe5d7678e6712d5cefbfad9b6f17b83c56bf66896cc",
+      "locatorFormat": "p = página do PDF (1 página)",
+      "receivedAt": "2026-11-29",
+      "note": "PDF publicado pelo hospital, criado e modificado em 01/09/2022; o texto coincide com Exames escaneados p4. Publicação não demonstra vigência: a UDI confirma."
+    },
     "catalogo-aghu": {
       "title": "Exames UDI AGHu.xlsx",
       "kind": "planilha",

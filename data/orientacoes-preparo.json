@@ -816,6 +816,12 @@
         "local": "p4",
         "trecho": "ANTE VÉSPERA DO EXAME: -EVITAR ALIMENTOS GORDUROSOS. ... -DIETA LÍQUIDA OU PASTOSA."
       },
+      "fontesAdicionais": [
+        {
+          "id": "site-hc-enema-2022",
+          "local": "p1"
+        }
+      ],
       "publico": [
         "paciente"
       ]
@@ -826,7 +832,7 @@
         "grupo": "rx_enema_opaco_adulto"
       },
       "tipo": "medicamento",
-      "texto": "Na antevéspera, às 20h, laxante (óleo de rícino ou bisacodil); na véspera, bisacodil às 10h e às 21h e leite de magnésia às 17h, com cronograma de água e mingau.",
+      "texto": "Na antevéspera, às 20h, laxante (óleo de rícino ou bisacodil); na véspera, bisacodil às 10h e às 21h e hidróxido de magnésio às 17h, com cronograma de água e mingau.",
       "medicamento": {
         "principioAtivo": "óleo de rícino ou bisacodil; hidróxido de magnésio",
         "posologiaNaFonte": "1 vidro de Laxol ou 4 comprimidos de Ducolax às 20h da antevéspera; na véspera, 3 comprimidos de Ducolax às 10h e às 21h e 1 vidro pequeno de leite de magnésia às 17h",
@@ -850,7 +856,13 @@
         "id": "exames-escaneados",
         "local": "p4",
         "trecho": "-ÀS 20 HORAS TOMAR UM VIDRO DE LAXOL OU 04 COMPROMIDOS DE DUCOLAX. ... Às 10:00 - 03 comprimidos de DUCOLAX. ... Às 17:00 - 01 vidro pequeno de leite de magnésia. ... Às 21:00 - 03 comprimidos de DUCOLAX."
-      }
+      },
+      "fontesAdicionais": [
+        {
+          "id": "site-hc-enema-2022",
+          "local": "p1"
+        }
+      ]
     },
     {
       "id": "rx-enema-v2-jejum",
@@ -871,6 +883,12 @@
         "local": "p4",
         "trecho": "NO DIA DO EXAME: - JEJUM ABSOLUTO DE 12 HORAS."
       },
+      "fontesAdicionais": [
+        {
+          "id": "site-hc-enema-2022",
+          "local": "p1"
+        }
+      ],
       "publico": [
         "paciente"
       ]
@@ -894,7 +912,13 @@
         "id": "exames-escaneados",
         "local": "p4",
         "trecho": "OBS: SE FOR CRIANÇA, NÃO PRECISA REALIZAR PREPARO."
-      }
+      },
+      "fontesAdicionais": [
+        {
+          "id": "site-hc-enema-2022",
+          "local": "p1"
+        }
+      ]
     },
     {
       "id": "rx-enema-crianca-dieta",

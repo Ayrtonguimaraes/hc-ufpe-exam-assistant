@@ -28,15 +28,17 @@ Para cada exame do catálogo, nos perfis paciente e profissional, o teste gera a
 |  | Quantidade |
 |---|---|
 | Exames do catálogo conferidos | 814 |
-| Exames sem código no catálogo conferidos pela mensagem (enema opaco, biópsia pulmonar) | 2 |
-| Respostas conferidas (cada exame nos 2 perfis) | 1632 |
-| Exames que já respondem pelo formato único | 673 |
-| Falhas encontradas | 0 |
+| Exames sem código no catálogo conferidos pela mensagem (enema opaco, biópsia pulmonar) | 3 |
+| Respostas conferidas (cada exame nos 2 perfis) | 1634 |
+| Exames que já respondem pelo formato único | 674 |
+| Falhas encontradas | 1 |
 | Falhas sem exceção registrada | 0 |
 
 ## Falhas
 
-Nenhuma.
+| Exame | Perfil | Checagem | Detalhe | Motivo registrado |
+|---|---|---|---|---|
+| ENEMA-OPACO-CRIANCA | professional | dose-de-adulto-em-exame-pediatrico | "1 comprimido" | É a dose da própria folha pediátrica (RX contrastados p1: 1 comprimido às 20h da antevéspera e 1 às 21h da véspera), mostrada só ao profissional, ao lado da folha que diz que criança não faz preparo (D-011). |
 
 As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o motivo. Uma exceção que deixa de acontecer também reprova o teste, para a lista não envelhecer.
 
@@ -49,7 +51,8 @@ As exceções ficam em `evaluation/conferencia-excecoes.json`, cada uma com o mo
 | radiologia_sem_preparo | 191 | 0 |
 | rm_contraste | 93 | 0 |
 | rm_simples | 100 | 0 |
-| rx_enema_opaco | 1 | 0 |
+| rx_enema_opaco_adulto | 1 | 0 |
+| rx_enema_opaco_crianca | 1 | 1 |
 | rx_esofago | 6 | 0 |
 | rx_histerossalpingografia | 1 | 0 |
 | rx_transito_intestinal | 2 | 0 |

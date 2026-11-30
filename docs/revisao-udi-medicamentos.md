@@ -57,8 +57,8 @@ O assistente de preparo de exames do HC-UFPE usa as folhas e documentos da UDI l
 ### 5. óleo de rícino ou bisacodil; hidróxido de magnésio (Laxol / Dulcolax / Leite de Magnésia): Raio-X contrastado — Enema opaco (adulto) (todos os exames do grupo)
 
 - **O que a fonte diz:** "-ÀS 20 HORAS TOMAR UM VIDRO DE LAXOL OU 04 COMPROMIDOS DE DUCOLAX. ... Às 10:00 - 03 comprimidos de DUCOLAX. ... Às 17:00 - 01 vidro pequeno de leite de magnésia. ... Às 21:00 - 03 comprimidos de DUCOLAX."
-- **Fonte:** Exames escaneados.pdf, p4
-- **Como o assistente registra:** Na antevéspera, às 20h, laxante (óleo de rícino ou bisacodil); na véspera, bisacodil às 10h e às 21h e leite de magnésia às 17h, com cronograma de água e mingau.
+- **Fonte:** Exames escaneados.pdf, p4; PREPAROENEMAOPACOsite.pdf (página Preparo de exames do site do HC-UFPE, gov.br/ebserh), p1
+- **Como o assistente registra:** Na antevéspera, às 20h, laxante (óleo de rícino ou bisacodil); na véspera, bisacodil às 10h e às 21h e hidróxido de magnésio às 17h, com cronograma de água e mingau.
 - **Classificação proposta:** classe A (indispensável para o exame); indispensável; não exige receita
 - **Situação:** há folhas que se contradizem
 - **Revisão da UDI:** ( ) correto  ( ) corrigir: ________________________________________

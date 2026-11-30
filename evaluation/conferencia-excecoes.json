@@ -1,4 +1,10 @@
 {
   "nota": "Achados conhecidos da conferência das respostas (lib/answer-conformance.test.ts). Cada um tem motivo e ação. Exceção que deixa de acontecer reprova o teste: remova-a quando o achado for corrigido.",
-  "excecoes": []
+  "excecoes": [
+    {
+      "chave": "ENEMA-OPACO-CRIANCA|professional|dose-de-adulto-em-exame-pediatrico|\"1 comprimido\"",
+      "motivo": "É a dose da própria folha pediátrica (RX contrastados p1: 1 comprimido às 20h da antevéspera e 1 às 21h da véspera), mostrada só ao profissional, ao lado da folha que diz que criança não faz preparo (D-011).",
+      "acao": "Remover quando a UDI decidir o preparo pediátrico do enema (PRO-34)."
+    }
+  ]
 }
