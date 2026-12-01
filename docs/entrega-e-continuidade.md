@@ -68,11 +68,13 @@ O histórico detalhado está em [`decisoes.md`](decisoes.md). As decisões centr
 
 ## 6. Situação do acompanhamento
 
-O Linear foi a ferramenta de acompanhamento durante a disciplina e permanece como registro histórico. Para a continuidade, as tarefas estão sendo levadas para o GitHub (em andamento em 01/12/2026), no repositório `Ayrtonguimaraes/hc-ufpe-exam-assistant` (o repositório original, `roberiof/hc-ufpe-exam-assistant`, não tem Issues habilitadas e não pertence à equipe):
+O Linear foi a ferramenta de acompanhamento durante a disciplina e permanece como registro histórico. Em 01/12/2026, as tarefas foram levadas para o GitHub, no repositório `Ayrtonguimaraes/hc-ufpe-exam-assistant` (o repositório original, `roberiof/hc-ufpe-exam-assistant`, não tem Issues habilitadas e não pertence à equipe):
 
-- **Issues:** cada tarefa do Linear conciliada com os PRs que a entregaram. O que foi entregue fica fechado, com os PRs; o que depende da UDI ou é melhoria futura fica aberto.
-- **GitHub Projects:** um quadro com as colunas de status (concluído, pendente da UDI, próximos passos).
-- **Histórico técnico e requisitos:** as issues apontam para [`decisoes.md`](decisoes.md), [`requisitos.md`](requisitos.md) e [`checkpoints.md`](checkpoints.md).
+- **Quadro:** [HC-UFPE · Assistente de exames: entrega e continuidade](https://github.com/users/Ayrtonguimaraes/projects/1), com as colunas **Concluído**, **Pendente (UDI)** e **Próximos passos**.
+- **Issues:** cada tarefa do Linear (PRO-5 a PRO-17) foi conciliada com os PRs que a entregaram e dividida em duas issues: uma fechada, com o que foi entregue e os PRs, e uma aberta, com o que falta. As duas apontam uma para a outra. Os conflitos entre folhas estão em #40, o CI em #67 e os requisitos das reuniões em #69. Os rótulos `entregue`, `pendente-udi` e `proximo-passo` mostram a situação, e `origem-linear` marca o que veio do Linear.
+- **Histórico técnico e requisitos:** as issues apontam para [`decisoes.md`](decisoes.md), [`requisitos.md`](requisitos.md), [`checkpoints.md`](checkpoints.md) e [`historico-linear/`](historico-linear/).
+
+Quem continuar deve começar pela coluna **Pendente (UDI)**: são as decisões que a equipe técnica não podia tomar sozinha.
 
 ## 7. Próxima sequência recomendada
 
