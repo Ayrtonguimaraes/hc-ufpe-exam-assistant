@@ -14,6 +14,7 @@ Este diretório reúne a documentação necessária para entender a origem, o es
 ## Requisitos e contexto
 
 - [`checkpoints.md`](checkpoints.md): registros das reuniões e checkpoints da disciplina.
+- [`historico-linear/`](historico-linear/): documentos de requisitos e critérios criados no Linear durante a disciplina (critérios de avaliação e golden truth v0.1, de 28/10/2026), copiados como histórico.
 - [`solution.md`](solution.md): proposta inicial, preservada como documento histórico.
 - [`plano-checkpoint-2026-11.md`](plano-checkpoint-2026-11.md): plano de estabilização utilizado durante o desenvolvimento.
 
