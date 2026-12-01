@@ -2,9 +2,9 @@
 
 ## 1. Estado da entrega
 
-Este retrato corresponde à tag `entrega-2026-11-30`, commit `1f9e9b9`. O projeto possui uma aplicação web funcional, catálogo de exames, seletor guiado, chat com resposta determinística, interpretação opcional de texto livre, perfil profissional, checklist do internado, histórico local e infraestrutura de testes e avaliação.
+Este retrato corresponde à `main` no commit `b72b807` (01/12/2026), depois dos PRs #37 (limpeza da pasta `data`, D-010) e #38 (enema opaco de adulto e criança, D-011). A tag `entrega-2026-11-30` (commit `1f9e9b9`) continua marcando a versão apresentada no checkpoint de 30/11. Os números de referência estão em [`numeros-do-projeto.md`](numeros-do-projeto.md). O projeto possui uma aplicação web funcional, catálogo de exames, seletor guiado, chat com resposta determinística, interpretação opcional de texto livre, perfil profissional, checklist do internado, histórico local e infraestrutura de testes e avaliação.
 
-A execução publicada mais recente do conjunto de desenvolvimento registrou 47 de 47 perguntas aprovadas em três rodadas. Esse resultado mede o comportamento contra as regras e referências cadastradas; não equivale a homologação clínica pela UDI.
+A execução publicada mais recente do conjunto de desenvolvimento (30/11/2026, commit `b72b807`) registrou 47 de 47 perguntas aprovadas em três rodadas. As perguntas, os critérios e o histórico das rodadas estão em [`baseline-perguntas.md`](baseline-perguntas.md), para servir de linha de base a quem continuar. Esse resultado mede o comportamento contra as regras e referências cadastradas; não equivale a homologação clínica pela UDI.
 
 > **Ausência de validação final:** não houve uma nova reunião com a UDI ou com os responsáveis institucionais antes do encerramento da disciplina. Portanto, conflitos documentais, decisões clínicas, fluxos institucionais e regras de privacidade que dependiam dessa reunião permanecem deliberadamente abertos.
 
@@ -15,7 +15,8 @@ A execução publicada mais recente do conjunto de desenvolvimento registrou 47 
 - Campo de mensagem com múltiplas linhas, crescimento automático e atalhos de teclado.
 - Respostas produzidas prioritariamente por regras determinísticas e dados versionados.
 - Groq usado apenas para interpretar texto livre em campos validados; indisponibilidade não impede a resposta determinística.
-- Fonte única de orientações em `data/orientacoes-preparo.json`; `data/preparos.json` mantém metadados dos grupos e telefones.
+- Fonte única de orientações em `data/orientacoes-preparo.json`; `data/preparos.json` mantém metadados dos grupos e telefones; o papel de cada arquivo está em [`../data/README.md`](../data/README.md).
+- Enema opaco: preparo de adulto da folha publicada no site do HC; para criança, nenhuma instrução ao paciente e as duas folhas ao profissional (D-011).
 - Itens atômicos com estado, público, condições, origem e conflitos explícitos.
 - Referências e hashes documentais verificáveis.
 - Checklist do paciente internado e conteúdo diferenciado para profissional.
@@ -40,6 +41,8 @@ Essas pendências não devem ser encerradas apenas com uma alteração de códig
 ## 4. Pendências técnicas e melhorias futuras
 
 - Criar o workflow de integração contínua solicitado na PRO-35.
+- Unificar o que sobrou em `data/preparos.json`: telefones como itens com fonte, títulos dos grupos dentro da fonte única e o campo `status` calculado a partir dos itens (hoje está desatualizado e ainda pesa em algumas respostas).
+- Tirar da resposta profissional do raio-X simples a frase sobre "dose e classe da folha", que não se aplica a exame sem remédio.
 - Ampliar testes Playwright e separar testes com provedor real dos testes determinísticos.
 - Completar instrumentação e rastreabilidade de intenção, recuperação, versão e caminho de resposta sem registrar dados pessoais desnecessários.
 - Ampliar guardrails contra pedidos fora do escopo e prompt injection.
@@ -65,16 +68,20 @@ O histórico detalhado está em [`decisoes.md`](decisoes.md). As decisões centr
 
 ## 6. Situação do acompanhamento
 
-O Linear permanece como registro histórico da disciplina. No levantamento de 30/11/2026, suas iniciativas principais continuavam abertas porque combinam entregas técnicas com validações externas ainda não realizadas. Antes de transferir o acompanhamento para outro sistema, deve-se reconciliar cada checkbox com os PRs #22 a #35 e manter abertas as tarefas que dependem da UDI.
+O Linear foi a ferramenta de acompanhamento durante a disciplina e permanece como registro histórico. Em 01/12/2026, as tarefas foram levadas para o GitHub, no repositório `Ayrtonguimaraes/hc-ufpe-exam-assistant` (o repositório original, `roberiof/hc-ufpe-exam-assistant`, não tem Issues habilitadas e não pertence à equipe):
 
-GitHub Issues e GitHub Projects não foram criados nesta entrega por dependerem da configuração e administração do repositório principal. O proprietário do repositório deve habilitá-los e decidir a forma de migração do histórico do Linear.
+- **Quadro:** [HC-UFPE · Assistente de exames: entrega e continuidade](https://github.com/users/Ayrtonguimaraes/projects/1), com as colunas **Concluído**, **Pendente (UDI)** e **Próximos passos**.
+- **Issues:** cada tarefa do Linear (PRO-5 a PRO-17) foi conciliada com os PRs que a entregaram e dividida em duas issues: uma fechada, com o que foi entregue e os PRs, e uma aberta, com o que falta. As duas apontam uma para a outra. Os conflitos entre folhas estão em #40, o CI em #67 e os requisitos das reuniões em #69. Os rótulos `entregue`, `pendente-udi` e `proximo-passo` mostram a situação, e `origem-linear` marca o que veio do Linear.
+- **Histórico técnico e requisitos:** as issues apontam para [`decisoes.md`](decisoes.md), [`requisitos.md`](requisitos.md), [`checkpoints.md`](checkpoints.md) e [`historico-linear/`](historico-linear/).
+
+Quem continuar deve começar pela coluna **Pendente (UDI)**: são as decisões que a equipe técnica não podia tomar sozinha.
 
 ## 7. Próxima sequência recomendada
 
 1. Apresentar à UDI a lista consolidada de conflitos e perguntas pendentes.
 2. Registrar as respostas com nome do responsável, função, data e documento de apoio.
 3. Atualizar os estados dos itens sem apagar versões anteriores nem evidências de conflito.
-4. Reexecutar `pnpm test`, `pnpm run data:check`, `pnpm run audit:evidence`, `pnpm run eval:fallback` e o conjunto com modelo quando autorizado.
+4. Reexecutar `pnpm test`, `pnpm run data:check`, `pnpm run audit:evidence`, `pnpm run eval:fallback` e as 47 perguntas no site publicado (ver [`baseline-perguntas.md`](baseline-perguntas.md)), comparando com a linha de base.
 5. Revisar manualmente uma amostra e registrar concordância de um segundo avaliador.
 6. Publicar uma nova versão identificável e atualizar este documento com a data e o commit.
 
@@ -93,7 +100,7 @@ O comando `pnpm run eval:dev` usa o provedor real e só deve ser executado com c
 
 ### Limitação conhecida no Windows
 
-Na validação de 30/11/2026 em Windows, o TypeScript passou e 239 testes passaram, mas três testes de documentos gerados falharam por comparar arquivos `CRLF` do checkout com strings `LF` produzidas pelos scripts. O mesmo motivo faz `data:check` indicar que `docs/medicamentos-preparo.md` está desatualizado, embora o diff apresentado seja apenas de quebra de linha. Os arquivos afetados são:
+Na validação de 30/11/2026 em Windows, o TypeScript passou e 239 testes passaram (a contagem da época), mas três testes de documentos gerados falharam por comparar arquivos `CRLF` do checkout com strings `LF` produzidas pelos scripts. O mesmo motivo faz `data:check` indicar que `docs/medicamentos-preparo.md` está desatualizado, embora o diff apresentado seja apenas de quebra de linha. Os arquivos afetados são:
 
 - `docs/medicamentos-preparo.md`;
 - `docs/revisao-udi-medicamentos.md`;

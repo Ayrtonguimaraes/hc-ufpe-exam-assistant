@@ -35,7 +35,7 @@ Patients and clinical teams often don't know how to prepare for an imaging exam,
 
 ### Knowledge base
 
-The exam catalog is generated from the official spreadsheet (`docs-exames-udi-aghu.md`) by a deterministic ingest script into `data/exames.json`. New preparation guidance is stored as atomic, source-linked items in `data/orientacoes-preparo.json`; `data/preparos.json` keeps only group metadata and sector phones. See `data/README.md` for the role of each data file.
+The exam catalog is generated from the official spreadsheet (`docs-exames-udi-aghu.md`) by a deterministic ingest script into `data/exames.json`. New preparation guidance is stored as atomic, source-linked items in `data/orientacoes-preparo.json`; `data/preparos.json` keeps only group metadata and sector phones. See `data/README.md` for the role of each data file, `docs/numeros-do-projeto.md` for the project's reference numbers and `docs/baseline-perguntas.md` for the 47 baseline questions and their published results.
 
 | Data | Count |
 |------|-------|
