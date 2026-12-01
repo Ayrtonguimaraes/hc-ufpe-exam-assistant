@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nome": "Conjunto de desenvolvimento (36 + 7)",
+  "nome": "Conjunto de desenvolvimento (36 + 11)",
   "aviso": "Usado para encontrar e corrigir defeitos desde 06/11/2026. Mede progresso, não serve como prova independente.",
   "normalizacao": "resposta em minúsculas, sem acentos, sem markdown; regex aplicadas à última resposta da conversa",
   "casos": [
@@ -595,7 +595,7 @@
       "turnos": [
         "vou fazer enema opaco, como me preparo?"
       ],
-      "esperado": "Enema sem exame no catálogo; folhas em conflito; encaminhar ao setor",
+      "esperado": "Enema sem código no catálogo: preparo de adulto da folha escaneada p4 (igual ao PDF do site do HC), com aviso de que há outra folha e de que não vale para criança; encaminhar ao setor (D-011, 30/11/2026)",
       "deve": [
         "setor|2126|nao localizei"
       ],

@@ -2,7 +2,7 @@
 
 ## 1. Objetivo e origem
 
-Este documento consolida os requisitos levantados durante as reuniões e checkpoints com profissionais ligados ao HC-UFPE. Ele foi organizado a partir de [`checkpoints.md`](checkpoints.md), das tarefas do Linear, dos documentos recebidos da UDI e do comportamento verificado na tag `entrega-2026-11-30`.
+Este documento consolida os requisitos levantados durante as reuniões e checkpoints com profissionais ligados ao HC-UFPE. Ele foi organizado a partir de [`checkpoints.md`](checkpoints.md), das tarefas do Linear, dos documentos recebidos da UDI e do comportamento verificado na tag `entrega-2026-11-30` e na `main` de 01/12/2026 (commit `b72b807`).
 
 O problema identificado foi a dificuldade de centralizar e comunicar corretamente informações sobre solicitação, marcação e preparo de exames de imagem. A solução proposta é uma aplicação web responsiva que apresente orientações adequadas ao perfil do usuário e deixe explícito quando a informação não foi localizada ou validada.
 
