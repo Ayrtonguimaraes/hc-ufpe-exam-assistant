@@ -1,6 +1,6 @@
 # Números do projeto
 
-Ficha única com os números usados no relatório, na apresentação e na documentação de entrega. Valores conferidos em 01/12/2026 sobre a `main` no commit `b72b807` (depois dos PRs #37 e #38). Quem atualizar um número deve atualizar também esta ficha, com a data e o comando.
+Ficha única com os números usados no relatório, na apresentação e na documentação de entrega. Valores conferidos em 01/12/2026 sobre a `main` no commit `b72b807` (depois dos PRs #37 e #38); revistos em 06/12/2026 na `main` `410e5c8`, que difere só em documentação. Quem atualizar um número deve atualizar também esta ficha, com a data e o comando.
 
 > Nenhum destes números é homologação clínica. Eles medem o sistema contra os dados cadastrados; a validação das orientações continua com a UDI.
 
@@ -17,7 +17,7 @@ Ficha única com os números usados no relatório, na apresentação e na docume
 | Itens sobre medicamentos (indispensáveis, classe A) | 20 (10) | `npm run data:check` |
 | Restrições disparadas pela pergunta (`gatilho`) | 8 | `data/orientacoes-preparo.json` |
 | Orientações gerais, válidas para todos os exames | 6 | `data/orientacoes-preparo.json` |
-| Fontes registradas com hash (`data/fontes.json`) | 12 | `npm run data:check` |
+| Fontes registradas (`data/fontes.json`) | 12, das quais 11 com o hash do arquivo original (o cadastro herdado não tem arquivo) | `npm run data:check` |
 | Conflitos entre folhas à espera da UDI (`data/conflitos.json`) | 4 | `npm run data:check` |
 
 ## Cobertura
@@ -52,7 +52,7 @@ Os 200 exames sem preparo específico recebem só as orientações gerais e o av
 
 | O quê | Valor | Como conferir |
 |---|---|---|
-| PRs integrados | 37 até 30/11/2026 (#1 a #38, exceto o #13, fechado sem merge) | `gh pr list --state merged --limit 100` |
+| PRs integrados | 38 até 01/12/2026 (#1 a #39, exceto o #13, fechado sem merge) | `gh pr list --state merged --limit 100` |
 | Decisões registradas | 11 (D-001 a D-011) | `docs/decisoes.md` |
 | Tarefas do projeto no Linear | 17 (PRO-5 a PRO-17 e PRO-34 a PRO-36) | Linear, projeto da disciplina |
 | Modelo de linguagem | Groq `openai/gpt-oss-120b`, só para interpretar a pergunta | `lib/question-interpreter.ts` |
